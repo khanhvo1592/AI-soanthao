@@ -1,0 +1,17 @@
+[workspace]
+resolver = "3"
+members = ["crates/vanban-core", "crates/vanban-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+repository = "https://github.com/khanhvo1592/AI-soanthao"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+regex = "1"
+clap = { version = "4", features = ["derive"] }
+vanban-core = { path = "crates/vanban-core" }

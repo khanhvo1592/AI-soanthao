@@ -33,3 +33,6 @@ __pycache__/
 .claude/settings.local.json
 Thumbs.db
 desktop.ini
+
+# ===== Rust =====
+/target/

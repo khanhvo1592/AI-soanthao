@@ -1,0 +1,13 @@
+[package]
+name = "vanban-core"
+description = "Lõi dữ liệu văn bản hành chính: spec JSON, hồ sơ cơ quan, quy tắc thể thức NĐ 30/2020/NĐ-CP"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+regex.workspace = true
