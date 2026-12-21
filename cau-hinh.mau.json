@@ -1,0 +1,47 @@
+{
+  "co_quan_chu_quan": "UBND TỈNH X",
+  "co_quan": [
+    "SỞ Y"
+  ],
+  "ten_day_du": "Sở Y tỉnh X",
+  "viet_tat_co_quan": "SY",
+  "dia_danh": "X",
+  "do_dai_gach": 2.3,
+  "co_quan_kl": [
+    "SỞ Y",
+    "TỈNH X"
+  ],
+  "thu_truong": "GIÁM ĐỐC",
+  "pho_thu_truong": "PHÓ GIÁM ĐỐC",
+  "phong": [
+    "VP",
+    "P1"
+  ],
+  "phong_mac_dinh": "VP",
+  "nguoi_ky": [
+    {
+      "quyen_han": "KT. GIÁM ĐỐC",
+      "chuc_vu": "PHÓ GIÁM ĐỐC",
+      "ho_ten": "Nguyễn Văn A"
+    },
+    {
+      "quyen_han": "",
+      "chuc_vu": "GIÁM ĐỐC",
+      "ho_ten": "Trần Văn B"
+    },
+    {
+      "quyen_han": "TL. GIÁM ĐỐC",
+      "chuc_vu": "CHÁNH VĂN PHÒNG",
+      "ho_ten": ""
+    }
+  ],
+  "noi_nhan_mac_dinh": [
+    "Như trên;",
+    "Lưu: VT, VP."
+  ],
+  "thanh_vien_giam_dinh": [
+    "Lê Thị C",
+    "Phạm Thị D"
+  ],
+  "dia_chi": "số …, đường …, phường …, tỉnh X"
+}

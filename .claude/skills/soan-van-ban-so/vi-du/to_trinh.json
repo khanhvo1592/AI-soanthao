@@ -1,0 +1,19 @@
+{
+  "loai": "to_trinh",
+  "trich_yeu": "Phê duyệt thành phần khách mời tham dự\nChương trình nghệ thuật Chào năm mới 2027",
+  "ngay": "05/01/2026",
+  "kinh_gui": "Ủy ban nhân dân thành phố Cần Thơ",
+  "noi_dung": [
+    "Căn cứ Kế hoạch số 129/KH-UBND ngày 24/10/2026 của Ủy ban nhân dân thành phố Cần Thơ về tổ chức các hoạt động chào mừng năm mới 2027;",
+    "Sở Văn hóa, Thể thao và Du lịch đề xuất thành phần khách mời tham dự Chương trình, cụ thể như sau:",
+    {"bang": [["STT", "Thành phần", "Số lượng"],
+              ["1", "Ban Chấp hành Đảng bộ thành phố", "77"],
+              ["2", "Lãnh đạo các sở, ban, ngành, đoàn thể thành phố", "36"],
+              ["3", "Lãnh đạo xã, phường", "206"],
+              ["", "Tổng cộng", "319"]],
+     "do_rong": [1.5, 11.0, 3.5]},
+    "Sở Văn hóa, Thể thao và Du lịch kính trình Ủy ban nhân dân thành phố xem xét, phê duyệt./."
+  ],
+  "noi_nhan": ["Như trên;", "GĐ, các PGĐ Sở (b/c);", "Lưu: VT, VP."],
+  "ky": {"quyen_han": "KT. GIÁM ĐỐC", "chuc_vu": "PHÓ GIÁM ĐỐC", "ho_ten": "Hoàng Văn E"}
+}

@@ -1,0 +1,35 @@
+# ===== DỮ LIỆU RIÊNG CỦA CƠ QUAN — KHÔNG BAO GIỜ ĐƯA LÊN GITHUB =====
+# Cấu hình thật (tên người ký, địa chỉ...). Bản mẫu công khai: cau-hinh.mau.json
+/cau-hinh.json
+# Hồ sơ giám định tư pháp (dữ liệu cá nhân, tài liệu tố tụng)
+/GiamDinh/
+/mau-giam-dinh/
+# Văn bản mẫu và văn bản đã soạn của cơ quan
+/mau/
+/van-ban/
+/thu/
+/kho-van-phong/
+# Bản xem trước sinh ra khi chạy
+_xem/
+_xem_truoc/
+_pdf/
+
+# ===== File sinh ra khi đóng gói / chạy =====
+/dong-goi/build/
+/dong-goi/dist/
+/dong-goi/Output/
+__pycache__/
+*.pyc
+*.spec
+
+# Giao diện cũ (còn dữ liệu thật, không dùng nữa)
+.claude/skills/soan-van-ban-so/scripts/giao_dien/index_cu.html
+
+# ===== Khác =====
+~$*
+*.tmp
+.env
+.env.*
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
