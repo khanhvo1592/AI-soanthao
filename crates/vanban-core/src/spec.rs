@@ -64,15 +64,15 @@ impl LoaiVanBan {
     }
 }
 
-/// "Kính gửi" một nơi hoặc nhiều nơi.
+/// Một chuỗi hoặc danh sách chuỗi (dùng cho "Kính gửi", tiêu đề phụ…).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
-pub enum KinhGui {
+pub enum MotHoacNhieu {
     MotNoi(String),
     NhieuNoi(Vec<String>),
 }
 
-impl KinhGui {
+impl MotHoacNhieu {
     pub fn danh_sach(&self) -> Vec<String> {
         match self {
             Self::MotNoi(x) => vec![x.clone()],
@@ -84,7 +84,7 @@ impl KinhGui {
 /// Bảng kẻ ô trong nội dung.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Bang {
-    pub bang: Vec<Vec<String>>,
+    pub bang: Vec<Vec<O>>,
     /// Độ rộng từng cột (cm); thiếu thì chia đều.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub do_rong: Option<Vec<f64>>,
@@ -92,6 +92,26 @@ pub struct Bang {
     pub tieu_de: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub co_chu: Option<f64>,
+    /// Hàng đầu là hàng tiêu đề (đậm, căn giữa); mặc định có.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dong_tieu_de: Option<bool>,
+}
+
+/// Nội dung một ô bảng: nhận chuỗi, số hoặc giá trị đúng/sai (in như `str()` của Python).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(transparent)]
+pub struct O(pub String);
+
+impl<'de> Deserialize<'de> for O {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        Ok(O(match Value::deserialize(d)? {
+            Value::String(x) => x,
+            Value::Null => "None".into(),
+            Value::Bool(b) => if b { "True" } else { "False" }.into(),
+            Value::Number(n) => n.to_string(),
+            khac => khac.to_string(),
+        }))
+    }
 }
 
 /// Một khối trong `noi_dung`: một dòng văn bản, một bảng, hoặc nhóm căn cứ (trong QĐ).
@@ -180,7 +200,7 @@ pub struct Spec {
     pub trich_yeu: Option<String>,
 
     // --- nội dung ---
-    pub kinh_gui: Option<KinhGui>,
+    pub kinh_gui: Option<MotHoacNhieu>,
     pub cach_kinh_gui: Option<[f64; 2]>,
     pub can_cu: Option<Vec<String>>,
     pub tham_quyen: Option<Vec<String>>,
@@ -200,7 +220,7 @@ pub struct Spec {
     pub tieu_de_xac_nhan: Option<Vec<String>>,
     pub nguoi_giup_viec: Option<Value>,
     pub ten_van_ban: Option<String>,
-    pub tieu_de_phu: Option<String>,
+    pub tieu_de_phu: Option<MotHoacNhieu>,
     pub tieu_de_ky: Option<String>,
     pub hinh_thuc_giam_dinh: Option<String>,
 

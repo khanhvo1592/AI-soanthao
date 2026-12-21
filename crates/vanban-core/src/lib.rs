@@ -12,5 +12,5 @@ pub mod the_thuc;
 
 pub use hoso::{HoSoCoQuan, NguoiKy};
 pub use loi::Loi;
-pub use spec::{Bang, Khoi, LoaiVanBan, Spec, TrinhBay};
+pub use spec::{Bang, Khoi, LoaiVanBan, MotHoacNhieu, O, Spec, TrinhBay};
 pub use the_thuc::VanBanDay;

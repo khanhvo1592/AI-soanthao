@@ -1,0 +1,14 @@
+[package]
+name = "vanban-docx"
+description = "Sinh file Word (.docx) đúng thể thức NĐ 30/2020/NĐ-CP từ spec văn bản"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+vanban-core.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+regex.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }
