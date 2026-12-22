@@ -27,6 +27,10 @@ pub struct VanBanDay {
     pub noi_dung: Vec<Khoi>,
     pub noi_nhan: Vec<String>,
     pub ky: NguoiKy,
+    /// Tên cơ quan in hoa đầy đủ (phần đầu kết luận giám định).
+    pub co_quan_kl: Vec<String>,
+    /// Tiêu đề phần xác nhận của cơ quan (kết luận giám định).
+    pub tieu_de_xac_nhan: Vec<String>,
     pub trinh_bay: TrinhBay,
     pub spec: Spec,
 }
@@ -49,6 +53,8 @@ impl VanBanDay {
             can_cu: spec.can_cu.clone().unwrap_or_default(),
             noi_dung: spec.noi_dung.clone(),
             noi_nhan: noi_nhan(&spec),
+            co_quan_kl: spec.co_quan_kl.clone().unwrap_or_else(|| ho_so.co_quan_kl.clone()),
+            tieu_de_xac_nhan: spec.tieu_de_xac_nhan.clone().unwrap_or_else(|| ho_so.tieu_de_xac_nhan()),
             trinh_bay: spec.trinh_bay()?,
             ten_loai,
             ky,

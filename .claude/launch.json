@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "giao-dien-soan-thao",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-X", "utf8", ".claude/skills/soan-van-ban-so/scripts/giao_dien/server.py", "van-ban", "8766", "--khong-mo"],
+      "port": 8766
+    }
+  ]
+}

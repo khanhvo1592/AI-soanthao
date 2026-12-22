@@ -1,7 +1,9 @@
 //! `soanthao` — lệnh dòng lệnh của ứng dụng soạn thảo văn bản.
 //!
-//! Hiện có `kiem-spec`: đọc spec JSON, ghép với hồ sơ cơ quan và in phần đầu văn bản.
-//! Các lệnh `tao`, `kiem-tra`, `xem-truoc` sẽ thêm khi có vanban-docx / vanban-kiemtra.
+//! - `tao`: dựng file .docx đúng thể thức từ spec JSON.
+//! - `kiem-spec`: đọc spec JSON, ghép với hồ sơ cơ quan và in phần đầu văn bản.
+//!
+//! Lệnh `kiem-tra`, `xem-truoc` sẽ thêm khi có vanban-kiemtra.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -19,6 +21,16 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Lenh {
+    /// Dựng file Word (.docx) đúng thể thức từ một spec JSON.
+    Tao {
+        /// File spec JSON.
+        spec: PathBuf,
+        /// File .docx đầu ra; bỏ trống thì cùng tên với spec.
+        ra: Option<PathBuf>,
+        /// Hồ sơ cơ quan (cau-hinh.json); bỏ trống thì dùng hồ sơ mẫu.
+        #[arg(long)]
+        ho_so: Option<PathBuf>,
+    },
     /// Kiểm tra một spec JSON và in tóm tắt phần đầu văn bản.
     KiemSpec {
         /// File spec JSON.
@@ -39,13 +51,25 @@ fn main() -> ExitCode {
     }
 }
 
-fn chay(cli: Cli) -> Result<(), vanban_core::Loi> {
+fn doc_ho_so(ho_so: Option<PathBuf>) -> Result<HoSoCoQuan, vanban_core::Loi> {
+    match ho_so {
+        Some(p) => HoSoCoQuan::doc_file(&p),
+        None => Ok(HoSoCoQuan::mau()),
+    }
+}
+
+fn chay(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
     match cli.lenh {
+        Lenh::Tao { spec, ra, ho_so } => {
+            let hs = doc_ho_so(ho_so)?;
+            let vb = VanBanDay::tu_spec(Spec::doc_file(&spec)?, &hs)?;
+            let ra = ra.unwrap_or_else(|| spec.with_extension("docx"));
+            vanban_docx::ghi_file(&vb, &ra)?;
+            println!("Đã tạo: {}", ra.display());
+            Ok(())
+        }
         Lenh::KiemSpec { spec, ho_so } => {
-            let hs = match ho_so {
-                Some(p) => HoSoCoQuan::doc_file(&p)?,
-                None => HoSoCoQuan::mau(),
-            };
+            let hs = doc_ho_so(ho_so)?;
             let vb = VanBanDay::tu_spec(Spec::doc_file(&spec)?, &hs)?;
             println!("Loại:        {:?}", vb.loai);
             println!("Cơ quan:     {} / {}", vb.co_quan_chu_quan, vb.co_quan.join(" "));
