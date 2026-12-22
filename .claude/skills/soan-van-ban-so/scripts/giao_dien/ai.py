@@ -180,7 +180,7 @@ TAC_VU = {
     "rut_gon": "Rút gọn đoạn văn khoảng 30-40%, bỏ từ thừa, gộp ý trùng, vẫn giữ đủ thông tin quan trọng và văn phong Sở.",
     "trang_trong": "Viết lại trang trọng, chặt chẽ hơn, phù hợp gửi cơ quan cấp trên/cơ quan ngoài.",
     "mo_rong": "Viết đầy đủ, chi tiết hơn (khoảng 1,5 lần), bổ sung lập luận hợp lý nhưng không bịa số liệu.",
-    "chinh_ta": "Chỉ sửa chính tả, dấu câu, viết hoa theo NĐ 30, ngày tháng dạng dd/mm/yyyy; không đổi cách diễn đạt.",
+    "chinh_ta": "Chỉ sửa chính tả, dấu câu, viết hoa theo NĐ 30, ngày tháng dạng dd/mm/yyyy (riêng ngày ban hành ở dòng \"Căn cứ …\" đầu văn bản viết dài \"ngày 24 tháng 6 năm 2026\"); không đổi cách diễn đạt.",
 }
 
 
