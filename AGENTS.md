@@ -10,4 +10,4 @@ Quy tắc bắt buộc:
 - Không ghi cứng tên cơ quan, người ký trong mã: lấy từ hồ sơ cơ quan (`HoSoCoQuan`).
 - Thay đổi bộ sinh .docx phải đối chiếu với bản Python bằng `cong-cu/doi_chieu.py`; `cargo test --workspace` và `cargo clippy --workspace --all-targets` phải sạch.
 - Viết tên hàm, biến, chú thích và thông báo bằng tiếng Việt như mã hiện có.
-- Trong nội dung văn bản, ngày tháng viết `dd/mm/yyyy`, trừ dòng địa danh ngày tháng ở đầu văn bản và kết luận giám định.
+- Trong nội dung văn bản, ngày tháng viết `dd/mm/yyyy`, trừ dòng địa danh ngày tháng ở đầu văn bản, ngày ban hành ở các dòng "Căn cứ …;" đầu văn bản (viết dài) và kết luận giám định.
