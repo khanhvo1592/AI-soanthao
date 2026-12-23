@@ -25,7 +25,7 @@ python .claude/skills/van-ban-qppl/scripts/qppl.py tra --tim "mạng xã hội"
 
 ## Thêm văn bản
 
-1. Đọc file để lấy số, ngày ban hành, ngày hiệu lực, trích yếu và điều khoản thi hành. File `.doc` thì chuyển sang `.docx` bằng `xem_truoc.py` của skill `soan-van-ban-so`; PDF quét ảnh thì cần thêm bản Word.
+1. Đọc file để lấy số, ngày ban hành, ngày hiệu lực, trích yếu và điều khoản thi hành. File `.doc` thì chuyển sang `.docx` bằng `soanthao xem-truoc --docx <file.doc>`; PDF quét ảnh thì cần thêm bản Word.
 2. Nạp:
    ```
    python .claude/skills/van-ban-qppl/scripts/qppl.py nap <file.docx> --loai "Nghị định" --so 174/2026/NĐ-CP --ngay 15/05/2026 --hieu-luc 01/07/2026 --co-quan "Chính phủ" --trich-yeu "Quy định …"

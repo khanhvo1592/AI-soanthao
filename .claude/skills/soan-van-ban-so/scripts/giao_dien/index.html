@@ -32,7 +32,8 @@
   #thetab .tb.tep:hover { background:var(--xanh2); }
   #thetab .tb.ngucanh { color:#a4373a; } #thetab .tb.ngucanh.on::after { background:#a4373a; }
   #thetab .tb.gon { font-size:15px; padding:4px 12px; color:var(--mo); }
-  body.rb-gon #ribbon { display:none; position:absolute; left:0; right:0; z-index:12; box-shadow:0 6px 16px rgba(0,0,0,.18); }
+  #thanhmenu { position:relative; flex:none; }
+  body.rb-gon #ribbon { display:none; position:absolute; top:100%; left:0; right:0; z-index:12; box-shadow:0 6px 16px rgba(0,0,0,.18); }
   body.rb-gon.rb-mo #ribbon { display:block; }
   body.rb-gon #thetab .tb.on:not(.tep)::after { display:none; }
   body.rb-gon.rb-mo #thetab .tb.on:not(.tep)::after { display:block; }
@@ -91,6 +92,16 @@
   #benNd .tx { font:15px/1.4 "Times New Roman",serif; white-space:pre-wrap; }
   #benNd .nho { font-size:12px; color:var(--mo); }
   #benNd .loi { color:#a4262c; } #benNd .cb { color:#8a5a00; } #benNd .dat { color:#107c10; }
+  #benphai.rong { width:440px; }
+  #benNd .ss-muc { border:1px solid var(--vien); border-radius:6px; padding:8px 10px; margin-bottom:8px; }
+  #benNd .ss-muc.sua { border-left:3px solid #8a5a00; }
+  #benNd .ss-muc.them { border-left:3px solid #107c10; }
+  #benNd .ss-muc.bot { border-left:3px solid #a4262c; }
+  #benNd .ss-nhan { font-size:11px; color:var(--mo); margin-bottom:3px; }
+  #benNd .ss-chu { font:14px/1.45 "Times New Roman",serif; white-space:pre-wrap; }
+  #benNd .ss-them { background:#e6f4ea; color:#0b6a0b; }
+  #benNd .ss-bot { background:#fde7e9; color:#a4262c; text-decoration:line-through; }
+  #benNd select.ss-chon { width:100%; height:28px; margin:6px 0 8px; }
   .nut { border:1px solid #8a8886; background:#fff; border-radius:4px; padding:5px 12px; cursor:pointer; }
   .nut:hover { background:#f3f2f1; }
   .nut.chinh { background:var(--xanh); border-color:var(--xanh); color:#fff; }
@@ -221,6 +232,7 @@
   <button class="xuat" onclick="xuat()" title="Lưu và dựng file .docx đúng thể thức"><i data-ic="word"></i>Xuất Word</button>
 </div>
 
+<div id="thanhmenu">
 <div id="thetab">
   <button class="tb tep" onclick="moBackstage('mo')">Tệp</button>
   <button class="tb on" data-t="home" onclick="chonRb('home')">Trang chủ</button>
@@ -345,6 +357,7 @@
     </div><div class="ten">Thu phóng</div></div>
     <div class="nhom" style="border:none"><div class="than">
       <button class="rb" onclick="kiemTra()"><i data-ic="check" data-s="26"></i><span>Kiểm tra thể thức</span></button>
+      <button class="rb" onclick="moSoSanh()"><i data-ic="compare" data-s="26"></i><span>So sánh văn bản</span></button>
       <button class="rb" onclick="api('/api/mo-thu-muc',{})"><i data-ic="folder" data-s="26"></i><span>Thư mục văn bản</span></button>
     </div><div class="ten">Công cụ</div></div>
   </div>
@@ -363,6 +376,7 @@
       <button class="rs" onclick="bangOp('doRong')"><i data-ic="ruler"></i>Độ rộng cột (cm)…</button>
       <button class="rs" onclick="bangOp('tieuDe')"><i data-ic="heading"></i>Tiêu đề bảng…</button></div></div><div class="ten">Bố cục</div></div>
   </div>
+</div>
 </div>
 
 <div id="giua">
@@ -405,6 +419,7 @@
     <button onclick="dongBackstage();xuat()"><i data-ic="word"></i>Xuất Word (.docx)</button>
     <button id="bsMoWord" onclick="dongBackstage();moWord()"><i data-ic="word"></i>Mở file trong Word</button>
     <button onclick="api('/api/mo-thu-muc',{})"><i data-ic="folder"></i>Mở thư mục văn bản</button>
+    <button onclick="dongBackstage();moSoSanh()"><i data-ic="compare"></i>So sánh văn bản</button>
     <hr>
     <button onclick="dongBackstage();moKho()"><i data-ic="book"></i>Kho văn phong</button>
     <span style="flex:1"></span>
@@ -470,6 +485,7 @@ const IC = {
   ruler:"M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4", pagebreak:"M4 3v5h16V3M4 21v-5h16v5M2 12h3M9 12h6M19 12h3",
   zoom:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3M11 8v6M8 11h6", fit:"M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6",
   file:"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6",
+  compare:"M8 4h8v16H8zM4 8h4M16 8h4M4 16h4M16 16h4",
   gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"};
 const ic = (n, s=16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]||""}"/></svg>`;
 
@@ -824,6 +840,7 @@ function veNgatTrang() {
 function gonRibbon(gon) {
   gon = gon ?? !document.body.classList.contains("rb-gon");
   document.body.classList.toggle("rb-gon", gon); document.body.classList.remove("rb-mo");
+  g("ribbon").style.top = "";
   g("btnGon").textContent = gon ? "˅" : "˄";
   g("btnGon").title = gon ? "Ghim menu (Ctrl+F1)" : "Thu gọn menu (Ctrl+F1)";
   try { localStorage.setItem("rbGon", gon ? "1" : ""); } catch(e) {}
@@ -831,11 +848,10 @@ function gonRibbon(gon) {
 }
 function moTamRibbon() {
   if (!document.body.classList.contains("rb-gon")) return;
-  g("ribbon").style.top = g("thetab").getBoundingClientRect().bottom + "px";
   document.body.classList.add("rb-mo");
 }
 document.addEventListener("mousedown", e => {
-  if (document.body.classList.contains("rb-mo") && !e.target.closest("#ribbon, #thetab")) document.body.classList.remove("rb-mo");
+  if (document.body.classList.contains("rb-mo") && !e.target.closest("#thanhmenu")) document.body.classList.remove("rb-mo");
 });
 function chonRb(t) {
   moTamRibbon();
@@ -927,7 +943,49 @@ function hienKiemTra(k, moBen) {
     k.dong.map(l=>`<div class="${cls(l)}" style="padding:3px 0;border-bottom:1px solid #f3f2f1">${esc(l)}</div>`).join(""));
 }
 function moBen(tieu, html) { g("benTieu").textContent = tieu; g("benNd").innerHTML = html; g("benphai").classList.remove("an"); }
-function dongBen() { g("benphai").classList.add("an"); if (aiKhoi) { aiKhoi.classList.remove("dangsua"); aiKhoi = null; } }
+function dongBen() { g("benphai").classList.add("an"); g("benphai").classList.remove("rong"); if (aiKhoi) { aiKhoi.classList.remove("dangsua"); aiKhoi = null; } }
+async function moSoSanh() {
+  const r = await api("/api/danh-sach");
+  if (!r) return;
+  const ds = [];
+  (r.van_ban||[]).forEach(f => ds.push({path:f, ten:f}));
+  (r.docx||[]).forEach(f => ds.push({path:f, ten:f}));
+  (r.mau||[]).forEach(p => ds.push({path:p, ten:"Mẫu: " + String(p).split(/[/\\]/).pop()}));
+  const opts = ds.map(x => `<option value="${esc(x.path)}">${esc(x.ten)}</option>`).join("");
+  g("benphai").classList.add("rong");
+  moBen("So sánh văn bản", `<div class="the"><b>Đối chiếu bản đang soạn với một file đã lưu</b>
+    <div class="nho">Chọn file .json hoặc .docx trong thư mục văn bản, hoặc một mẫu công khai.</div>
+    <select id="ssFile" class="ss-chon">${opts || `<option value="">Chưa có file để so sánh</option>`}</select>
+    <button class="nut chinh" onclick="chaySoSanh()" ${opts ? "" : "disabled"}>So sánh</button></div>
+    <div id="ssKq"></div>`);
+}
+async function chaySoSanh() {
+  const path = (g("ssFile")||{}).value;
+  if (!path) { bao("Hãy chọn một file để so sánh"); return; }
+  g("ssKq").innerHTML = `<div class="nho">Đang so sánh…</div>`;
+  const kq = await api("/api/so-sanh", {spec: docForm(), path, ten_trai: duongDan ? String(duongDan).split(/[/\\]/).pop() : "Văn bản đang soạn"});
+  if (!kq) { g("ssKq").innerHTML = `<div class="loi">Không so sánh được.</div>`; return; }
+  veSoSanh(kq);
+}
+function veSoSanh(kq) {
+  const tom = `<div class="the"><b>${esc(kq.ten_trai)} ↔ ${esc(kq.ten_phai)}</b>
+    <div class="nho">${kq.so_giong} đoạn giống · ${kq.so_sua} sửa · ${kq.so_them} thêm · ${kq.so_bot} bớt</div></div>`;
+  if (!(kq.so_sua + kq.so_them + kq.so_bot)) {
+    g("ssKq").innerHTML = tom + `<div class="dat">Hai văn bản giống nhau về nội dung.</div>`;
+    return;
+  }
+  const htmlTu = tu => (tu||[]).map(t => {
+    const cls = t.loai === "them" ? "ss-them" : t.loai === "bot" ? "ss-bot" : "";
+    return `<span class="${cls}">${esc(t.chu)}</span>`;
+  }).join(" ");
+  const muc = (kq.muc||[]).map(m => {
+    const nhan = m.nhan_phai || m.nhan_trai || "";
+    if (m.loai === "sua") return `<div class="ss-muc sua"><div class="ss-nhan">Sửa · ${esc(nhan)}</div><div class="ss-chu">${htmlTu(m.tu)}</div></div>`;
+    if (m.loai === "them") return `<div class="ss-muc them"><div class="ss-nhan">Thêm · ${esc(nhan)}</div><div class="ss-chu ss-them">${esc(m.phai||"")}</div></div>`;
+    return `<div class="ss-muc bot"><div class="ss-nhan">Bớt · ${esc(nhan)}</div><div class="ss-chu ss-bot">${esc(m.trai||"")}</div></div>`;
+  }).join("");
+  g("ssKq").innerHTML = tom + muc;
+}
 
 // ---- tìm, thay ----
 function moTim(thay) {
@@ -951,11 +1009,16 @@ function thayHet() {
 // =====================================================================
 // TỆP
 // =====================================================================
+function tauriSan() { return window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke; }
+async function goiMay(url, body) {
+  if (tauriSan()) return await window.__TAURI__.core.invoke("goi_api", {url, body: body===undefined ? null : body});
+  const r = await fetch(url, body===undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const j = await r.json(); if (!r.ok) throw new Error(j.loi || r.status); return j;
+}
 async function api(url, body) {
   document.body.classList.add("dangtai");
   try {
-    const r = await fetch(url, body===undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
-    const j = await r.json(); if (!r.ok) throw new Error(j.loi || r.status); return j;
+    return await goiMay(url, body);
   } catch (e) { bao("⚠ " + e.message, 6000); return null; }
   finally { document.body.classList.remove("dangtai"); }
 }
@@ -1104,8 +1167,7 @@ async function goiAI(url, body, td) {
   const c = g("cho"); g("choTxt").textContent = td; c.style.display = "flex";
   const t0 = Date.now(), dem = setInterval(()=>g("choTxt").textContent = `${td} (${Math.round((Date.now()-t0)/1000)} giây)`, 1000);
   try {
-    const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
-    const j = await r.json(); if (!r.ok) throw new Error(j.loi || r.status); return j;
+    return await goiMay(url, body);
   } catch (e) { moHop(`<h2>⚠ Không gọi được AI</h2><p style="white-space:pre-wrap">${esc(e.message)}</p><div style="text-align:right"><button class="nut" onclick="dongHop()">Đóng</button></div>`); return null; }
   finally { clearInterval(dem); c.style.display = "none"; }
 }
@@ -1236,7 +1298,7 @@ function apCauHinh(c) {
   g("dlDonVi").innerHTML = CH.phong.map(p=>`<option>${esc(p)}</option>`).join("");
   g("tenCQ").textContent = CH.ten_day_du; document.title = "Soạn thảo văn bản – " + CH.ten_day_du;
 }
-setInterval(() => fetch("/api/ping").catch(()=>{}), 15000);
+setInterval(() => { if (!tauriSan()) fetch("/api/ping").catch(()=>{}); }, 15000);
 (async () => {
   const c = await api("/api/cau-hinh"); if (c) { apCauHinh(c.cau_hinh); window._TT = c; }
   const r = await api("/api/danh-sach");

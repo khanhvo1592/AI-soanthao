@@ -106,6 +106,33 @@ impl HoSoCoQuan {
         }
     }
 
+    /// Ghi hồ sơ ra `cau-hinh.json` (UTF-8, thụt 2 khoảng).
+    pub fn ghi_file(&self, duong_dan: &Path) -> Result<(), Loi> {
+        if let Some(thu_muc) = duong_dan.parent() {
+            std::fs::create_dir_all(thu_muc).map_err(|e| Loi::DocFile { duong_dan: thu_muc.to_path_buf(), nguon: e })?;
+        }
+        let json = serde_json::to_string_pretty(self).map_err(|e| Loi::Json { vi_tri: "hồ sơ cơ quan".into(), nguon: e })?;
+        std::fs::write(duong_dan, json + "\n").map_err(|e| Loi::DocFile { duong_dan: duong_dan.to_path_buf(), nguon: e })
+    }
+
+    /// Ghép JSON người dùng gửi lên với hồ sơ hiện tại; trường rỗng giữ giá trị cũ.
+    pub fn cap_nhat_tu_json(&self, json: &str) -> Result<Self, Loi> {
+        let gia_tri: serde_json::Value = serde_json::from_str(json)
+            .map_err(|e| Loi::Json { vi_tri: "hồ sơ cơ quan".into(), nguon: e })?;
+        let serde_json::Value::Object(doc) = gia_tri else {
+            return Err(Loi::Spec("hồ sơ cơ quan phải là một đối tượng JSON".into()));
+        };
+        let mut goc = serde_json::to_value(self).expect("hồ sơ luôn tuần tự hóa được");
+        let obj = goc.as_object_mut().expect("hồ sơ là đối tượng");
+        for (k, v) in doc {
+            let rong = v.is_null() || v.as_str().is_some_and(str::is_empty);
+            if obj.contains_key(&k) && !rong {
+                obj.insert(k, v);
+            }
+        }
+        serde_json::from_value(goc).map_err(|e| Loi::Json { vi_tri: "hồ sơ cơ quan".into(), nguon: e })
+    }
+
     /// Dòng thẩm quyền của Quyết định, vd ["GIÁM ĐỐC SỞ Y", "TỈNH X"].
     pub fn tham_quyen(&self) -> Vec<String> {
         self.co_quan_kl_co_tien_to(&self.thu_truong)

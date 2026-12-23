@@ -1,6 +1,6 @@
 [package]
 name = "vanban-cli"
-description = "Lệnh soanthao: kiểm tra spec, dựng file Word đúng thể thức"
+description = "Lệnh soanthao: kiểm tra spec, dựng file Word, rà thể thức, xem trước"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,5 +13,8 @@ path = "src/main.rs"
 [dependencies]
 vanban-core.workspace = true
 vanban-docx.workspace = true
+vanban-kiemtra.workspace = true
+vanban-word.workspace = true
+vanban-ai.workspace = true
 serde_json.workspace = true
 clap.workspace = true

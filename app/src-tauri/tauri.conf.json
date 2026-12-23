@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Soạn thảo văn bản",
+  "version": "2.0.0",
+  "identifier": "vn.soanthao.vanban",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Soạn thảo văn bản",
+        "width": 1440,
+        "height": 920,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    },
+    "withGlobalTauri": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "resources": {
+      "../../.claude/skills/soan-van-ban-so/vi-du": "tai-nguyen/vi-du",
+      "../../.claude/skills/soan-van-ban-so/references": "tai-nguyen/references",
+      "../../.claude/skills/soan-van-ban-so/du-lieu-mau": "tai-nguyen/du-lieu-mau"
+    }
+  }
+}

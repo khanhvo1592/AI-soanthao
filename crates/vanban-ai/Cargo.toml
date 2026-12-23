@@ -1,0 +1,16 @@
+[package]
+name = "vanban-ai"
+description = "Đường dẫn dữ liệu, kho văn phong và trợ lý AI soạn văn bản"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+vanban-core.workspace = true
+vanban-kiemtra.workspace = true
+vanban-word.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+regex.workspace = true
