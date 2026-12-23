@@ -4,6 +4,8 @@
 # Hồ sơ giám định tư pháp (dữ liệu cá nhân, tài liệu tố tụng)
 /GiamDinh/
 /mau-giam-dinh/
+# Yêu cầu cung cấp thông tin của cơ quan điều tra và văn bản phúc đáp
+/YC_CCTT/
 # Văn bản mẫu và văn bản đã soạn của cơ quan
 /mau/
 /van-ban/
