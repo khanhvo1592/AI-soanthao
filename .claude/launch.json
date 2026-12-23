@@ -3,9 +3,9 @@
   "configurations": [
     {
       "name": "giao-dien-soan-thao",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-X", "utf8", ".claude/skills/soan-van-ban-so/scripts/giao_dien/server.py", "van-ban", "8766", "--khong-mo"],
-      "port": 8766
+      "runtimeExecutable": "cargo",
+      "runtimeArgs": ["run", "-p", "soan-thao-van-ban"],
+      "port": 0
     }
   ]
 }
