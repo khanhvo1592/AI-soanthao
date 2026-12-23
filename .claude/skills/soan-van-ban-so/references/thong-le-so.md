@@ -44,11 +44,15 @@ Nguồn: 7 văn bản mẫu ở `<thư mục dữ liệu>\mau\` (bản PDF/PNG �
 - **Mở đầu CV hướng dẫn:** chuỗi "Căn cứ …;" rồi "Nhằm thống nhất việc triển khai …, Sở Văn hóa, Thể thao và Du lịch hướng dẫn … một số nội dung như sau:"
 - **Mở đầu CV phúc đáp:** "Sở Văn hóa, Thể thao và Du lịch thành phố Cần Thơ nhận được [văn bản] số … ngày … của … về việc …. Sau khi nghiên cứu nội dung …, theo chức năng, nhiệm vụ quản lý Sở phúc đáp như sau:"
 - **Tờ trình:** "Căn cứ …;" → "Sở VHTTDL đề xuất …, cụ thể như sau:" → "Sở VHTTDL kính trình Ủy ban nhân dân thành phố Cần Thơ xem xét, phê duyệt./."
-- **Kết CV:** "Sở Văn hóa, Thể thao và Du lịch kính gửi … để biết, thực hiện. Trường hợp có khó khăn, vướng mắc, đề nghị liên hệ … để được hướng dẫn./." hoặc "Trân trọng./."
+- **Thứ tự căn cứ:** theo hiệu lực pháp lý từ cao xuống (luật → nghị định → thông tư → quyết định của UBND thành phố); cùng cấp thì văn bản ban hành trước xếp trước. Quyết định quy định chức năng, nhiệm vụ của Sở vì vậy đứng sau nghị định, không đứng đầu.
+- **CV gửi chung sở, ngành và xã, phường:** gọi đủ "các cơ quan, đơn vị, địa phương", thống nhất ở trích yếu, đoạn đề nghị, từng mục và câu kết; trích yếu nêu rõ đối tượng (vd "… trên Cổng/Trang thông tin điện tử của cơ quan, đơn vị, địa phương").
+- **Kết CV gửi chung nhiều cơ quan, địa phương:** "Sở Văn hóa, Thể thao và Du lịch kính chuyển các cơ quan, đơn vị, địa phương được biết và phối hợp thực hiện./."
+- **Kết CV (trường hợp khác):** "Sở Văn hóa, Thể thao và Du lịch kính gửi … để biết, thực hiện. Trường hợp có khó khăn, vướng mắc, đề nghị liên hệ … để được hướng dẫn./." hoặc "Trân trọng./."
 - **Đính kèm:** dòng riêng `(Đính kèm …)` in nghiêng (dùng `> ` trong spec).
 - **Thông tin liên hệ** (nếu cần) đặt cuối: "Thông tin liên hệ: Chuyên viên phòng Thông tin - Báo chí - Xuất bản - <họ tên>, số điện thoại: …"
 - Viết đầy đủ "Ủy ban nhân dân" ở nơi trang trọng; "UBND" chấp nhận trong thân văn bản khi lặp lại. Thống nhất kiểu bỏ dấu mới: **Ủy, Hóa, Thủy** (không "Uỷ, Hoá").
-- **Ngày tháng trong trích yếu, căn cứ và nội dung: viết tắt dạng `dd/mm/yyyy`** (vd: "Công văn số 123/UBND-VP ngày 17/12/2026", "Quyết định số 3063/QĐ-UBND ngày 30/9/2026"), không cần viết dài "ngày 17 tháng 12 năm 2026" — theo yêu cầu của người dùng. Ngày < 10 ghi thêm 0 (09/12/2026); tháng theo cách viết thông thường (30/9/2026 hoặc 30/09/2026 đều được, thống nhất trong một văn bản).
+- **Ngày ban hành ở các dòng "Căn cứ …;" đầu văn bản: viết dài** (vd "Căn cứ Nghị định số 224/2026/NĐ-CP ngày 24 tháng 6 năm 2026 của Chính phủ …;"), theo bản Sở chỉnh ngày 22/12/2026. Chỉ áp dụng cho ngày ban hành của chính văn bản làm căn cứ; văn bản được nhắc lại trong trích yếu của nó và ngày hiệu lực vẫn viết `dd/mm/yyyy`.
+- **Ngày tháng trong trích yếu và nội dung: viết tắt dạng `dd/mm/yyyy`** (vd: "Công văn số 123/UBND-VP ngày 17/12/2026", "Quyết định số 3063/QĐ-UBND ngày 30/9/2026"), không cần viết dài "ngày 17 tháng 12 năm 2026" — theo yêu cầu của người dùng. Ngày < 10 ghi thêm 0 (09/12/2026); tháng theo cách viết thông thường (30/9/2026 hoặc 30/09/2026 đều được, thống nhất trong một văn bản).
 - **Ngoại lệ:** dòng địa danh ở phần đầu văn bản vẫn giữ đúng NĐ 30: `Cần Thơ, ngày … tháng … năm …` (script tự tạo).
 
 ## Sai sót thường gặp trong mẫu cũ (tránh lặp lại)

@@ -24,7 +24,7 @@ Người dùng đầu tiên là một Sở ở cấp tỉnh/thành, nhưng **m�
 | Định dạng spec | **Giữ nguyên** định dạng spec JSON cũ để dùng lại file đã soạn |
 | **Chưa chốt** | Giấy phép: MIT hay GPL-3.0 (cần trước khi phát hành) |
 
-Quy ước nội dung văn bản người dùng đã yêu cầu: trong trích yếu, căn cứ và nội dung, ngày tháng viết dạng `dd/mm/yyyy`; chỉ dòng địa danh, ngày tháng ở đầu văn bản viết đầy đủ theo NĐ 30. Riêng kết luận giám định tư pháp viết ngày dài ("ngày 03 tháng 7 năm 2026").
+Quy ước nội dung văn bản người dùng đã yêu cầu: trong trích yếu và nội dung, ngày tháng viết dạng `dd/mm/yyyy`; dòng địa danh, ngày tháng ở đầu văn bản viết đầy đủ theo NĐ 30; ngày ban hành ở các dòng "Căn cứ …;" đầu văn bản viết dài ("ngày 24 tháng 6 năm 2026", chốt 22/12/2026). Riêng kết luận giám định tư pháp viết ngày dài ("ngày 03 tháng 7 năm 2026").
 
 ## 3. Lộ trình và tiến độ
 
