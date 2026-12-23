@@ -36,4 +36,4 @@ Mở đầu: "Căn cứ Quyết định số …/QĐ-SVHTTDL ngày … của S�
 ## Lỗi phát hiện trong bản gốc (tránh lặp lại)
 - Mẫu 1: số QĐ trưng cầu ở tên văn bản bị đảo chữ số so với mục 2c và đoạn căn cứ; lề dưới 1,25 cm (NĐ 30 yêu cầu 2–2,5 cm).
 - Mẫu 2: danh sách điều khoản 7.3 đánh số 1), 2), 3), 5), 6) — thiếu 4).
-- `kiem_tra.py` tự kiểm tra: đủ 8 mục, số QĐ trưng cầu ở tên văn bản khớp mục 2c, đánh số liệt kê liên tục.
+- `soanthao kiem-tra` tự kiểm tra: đủ 8 mục, số QĐ trưng cầu ở tên văn bản khớp mục 2c, đánh số liệt kê liên tục.

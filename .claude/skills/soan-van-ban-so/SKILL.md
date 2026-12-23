@@ -5,7 +5,7 @@ description: Soạn và dựng file Word (.docx) văn bản hành chính của S
 
 # Soạn văn bản Word đúng thể thức — Sở VHTTDL TP Cần Thơ
 
-Skill này dựng file `.docx` bằng script (không gõ tay XML), theo thể thức đã rút ra từ 7 văn bản mẫu của Sở (lưu ở `<thư mục dữ liệu>\mau\`) và NĐ 30/2020/NĐ-CP.
+Skill này dựng file `.docx` bằng lệnh `soanthao` (không gõ tay XML), theo thể thức đã rút ra từ 7 văn bản mẫu của Sở (lưu ở `<thư mục dữ liệu>\mau\`) và NĐ 30/2020/NĐ-CP.
 
 - Quy định thể thức chi tiết (cỡ chữ, kiểu chữ, vị trí từng thành phần): `references/the-thuc-nd30.md`
 - Thông lệ riêng của Sở (ký hiệu, người ký, nơi nhận, cách hành văn): `references/thong-le-so.md`
@@ -18,35 +18,37 @@ Skill này dựng file `.docx` bằng script (không gõ tay XML), theo thể th
 3. **Ghi spec JSON** (UTF-8) vào thư mục làm việc, ví dụ `<thư mục dữ liệu>\van-ban\<tên>.json`.
 4. **Dựng file**:
    ```
-   python .claude/skills/soan-van-ban-so/scripts/tao_van_ban.py <spec.json> <ra.docx>
+   soanthao tao <spec.json> <ra.docx> --ho-so cau-hinh.json
    ```
+   Nếu chưa có `soanthao.exe` trên PATH: `cargo build --release -p vanban-cli` rồi gọi `target\release\soanthao.exe`.
 5. **Rà soát & xem trước** (bắt buộc trước khi giao):
    ```
-   python .claude/skills/soan-van-ban-so/scripts/kiem_tra.py <ra.docx>
-   python .claude/skills/soan-van-ban-so/scripts/xem_truoc.py <ra.docx>
+   soanthao kiem-tra <ra.docx>
+   soanthao xem-truoc <ra.docx>
+   soanthao so-sanh <ban-cu.json> <ban-moi.json>
    ```
-   `xem_truoc.py` dùng MS Word xuất PDF + PNG từng trang vào `_xem_truoc/` cạnh file; mở PNG để tự kiểm tra bằng mắt: quốc hiệu không xuống dòng, đường kẻ dưới tiêu ngữ/tên cơ quan, chữ ký không bị tách sang trang mới một mình. Sửa spec rồi dựng lại nếu cần.
+   `xem-truoc` dùng MS Word xuất PDF + PNG từng trang vào `_xem_truoc/` cạnh file; mở PNG để tự kiểm tra bằng mắt: quốc hiệu không xuống dòng, đường kẻ dưới tiêu ngữ/tên cơ quan, chữ ký không bị tách sang trang mới một mình. Sửa spec rồi dựng lại nếu cần.
 6. Giao file `.docx` cho người dùng (đường dẫn đầy đủ), tóm tắt các chỗ cần họ điền/xác nhận.
 
 ## Giao diện soạn thảo (sửa trực tiếp trước khi xuất)
 
 Người dùng thích sửa nội dung trực tiếp trước khi xuất file. Sau khi ghi spec JSON vào `<thư mục dữ liệu>\van-ban\`, nhắc họ mở giao diện:
 
-- Nháy đúp `<thư mục dữ liệu>\Mo giao dien soan thao.bat`, hoặc chạy `python .claude/skills/soan-van-ban-so/scripts/giao_dien/server.py [thu_muc] [cong]` → http://127.0.0.1:8765
+- Nháy đúp `<thư mục dữ liệu>\Mo giao dien soan thao.bat`, hoặc chạy `cargo run -p soan-thao-van-ban`
 - Giao diện kiểu MS Word: gõ và sửa **trực tiếp trên trang A4** (trích yếu, Kính gửi, nội dung, Nơi nhận, người ký…). Ribbon gồm: Tệp (Mới từ mẫu, Mở, Lưu, Xuất Word), Trang chủ (đậm/nghiêng, bộ **Kiểu đoạn** Đoạn văn/Tiêu đề lớn/Mục/Tiểu mục/Giữa đậm/Giữa nghiêng/Kết luận, di chuyển/xóa đoạn, Tìm-thay thế), Chèn (bảng, mục, ký hiệu ./., […], ngày hôm nay), Thể thức (loại, số, ký hiệu, ngày, người ký), AI, Xem (chế độ **Bản Word thật**, ngăn điều hướng, thước, thu phóng, kiểm tra thể thức); tab ngữ cảnh "Bảng" khi con trỏ ở trong bảng. Phím tắt: Ctrl+S, Ctrl+B/I, Ctrl+Z/Y, Ctrl+F/H, Ctrl+Alt+0…3 (kiểu đoạn). Bản giao diện cũ lưu ở `giao_dien/index_cu.html`.
 - Nút **Xuất .docx** lưu JSON + xuất .docx cùng tên; nếu file .docx đang mở trong Word thì lưu thêm hậu tố giờ `(HHMMSS)`.
 - Khi Claude cần sửa tiếp, đọc lại file JSON (người dùng có thể đã sửa qua giao diện).
-- **AI trong giao diện** (gọi Claude CLI `claude -p` đã đăng nhập; module `scripts/giao_dien/ai.py`): "🤖 Soạn bằng AI" (từ ý chính + tài liệu gốc), tab AI sửa đoạn đang đặt con trỏ (viết lại văn phong Sở / rút gọn / trang trọng / chỉnh chính tả / yêu cầu riêng — hiện đề xuất để bấm Áp dụng), "🔎 Rà văn phong". Biến môi trường `SOAN_THAO_MODEL` (opus/sonnet) để chọn model.
+- **AI trong giao diện** (gọi Claude CLI `claude -p` đã đăng nhập): "🤖 Soạn bằng AI" (từ ý chính + tài liệu gốc), tab AI sửa đoạn đang đặt con trỏ (viết lại văn phong Sở / rút gọn / trang trọng / chỉnh chính tả / yêu cầu riêng — hiện đề xuất để bấm Áp dụng), "🔎 Rà văn phong". Biến môi trường `SOAN_THAO_MODEL` (opus/sonnet) để chọn model.
 
 ## Ứng dụng cài đặt (Windows) và cấu hình cơ quan
 
-- Đóng gói: `powershell -ExecutionPolicy Bypass -File dong-goi\build.ps1` → `dong-goi\Output\SoanThaoVanBan-Setup-<ver>.exe` (PyInstaller + Inno Setup, cài cho người dùng hiện tại, không cần quyền admin). Tăng `PHIEN_BAN` trong `server.py` khi phát hành bản mới. Trình khởi chạy `dong-goi\app.py` mở giao diện bằng cửa sổ ứng dụng Edge (`--app`), tự tắt khi đóng cửa sổ; nhật ký ở `%LOCALAPPDATA%\SoanThaoVanBan\nhat-ky.txt`.
-- Đường dẫn dữ liệu và cấu hình cơ quan nằm ở `scripts/cau_hinh.py`: dữ liệu mặc định là thư mục gốc kho mã (chạy mã nguồn) hoặc `Documents\SoanThaoVanBan` (bản cài); đổi trong Tệp > Cài đặt cơ quan (ghi `%APPDATA%\SoanThaoVanBan\vi-tri.json`).
-- Tên cơ quan chủ quản, tên cơ quan, ký hiệu viết tắt, địa danh, người ký, phòng, nơi nhận mặc định… ở `<dữ liệu>\cau-hinh.json`; `tao_van_ban.build` tự lấy làm mặc định (spec ghi rõ thì spec thắng).
+- Đóng gói: `powershell -ExecutionPolicy Bypass -File dong-goi\build.ps1` → `dong-goi\Output\SoanThaoVanBan-Setup-<ver>.exe` (Tauri/Rust + Inno Setup, cài cho người dùng hiện tại, không cần quyền admin).
+- Dữ liệu mặc định là thư mục gốc kho mã (chạy mã nguồn) hoặc `Documents\SoanThaoVanBan` (bản cài); đổi trong Tệp > Cài đặt cơ quan (ghi `%APPDATA%\SoanThaoVanBan\vi-tri.json`). Biến môi trường `SOAN_THAO_DATA` ghi đè tất cả.
+- Tên cơ quan chủ quản, tên cơ quan, ký hiệu viết tắt, địa danh, người ký, phòng, nơi nhận mặc định… ở `<dữ liệu>\cau-hinh.json`; bộ sinh tự lấy làm mặc định (spec ghi rõ thì spec thắng).
 
 ## Kho văn phong (bổ sung dần)
 
-- Văn bản mẫu: `<thư mục dữ liệu>\mau\` (.docx/.doc). Sau khi thêm, chạy `python scripts/hoc_mau.py` (giao diện tự chạy khi tải lên) → `<thư mục dữ liệu>\kho-van-phong\chi-muc.json`.
+- Văn bản mẫu: `<thư mục dữ liệu>\mau\` (.docx/.doc). Sau khi thêm, chạy `soanthao hoc-mau` (giao diện tự chạy khi tải lên) → `<thư mục dữ liệu>\kho-van-phong\chi-muc.json`.
 - Quy ước của người dùng: `<thư mục dữ liệu>\kho-van-phong\quy-uoc.md` — **Claude cũng phải đọc và tuân theo file này khi soạn**, và khi người dùng sửa văn phong/đưa yêu cầu mang tính lâu dài thì ghi thêm một dòng vào đây.
 - Khi soạn ngoài giao diện, Claude đọc 1–2 văn bản mẫu cùng loại trong chỉ mục để bám văn phong.
 
@@ -99,7 +101,7 @@ Câu kết (vd `Trân trọng./.` hoặc `… để biết, thực hiện./.`) v
 ## Lưu ý
 
 - Script đã tự lo: khổ A4, lề 2/2/3/2 cm, Times New Roman, bảng tiêu đề 2 cột không viền, đường kẻ dưới tên cơ quan và tiêu ngữ, số trang giữa đầu trang (ẩn ở trang 1), khối Nơi nhận/chữ ký. Không chỉnh tay những phần này.
-- Muốn sửa một file .docx có sẵn của Sở mà giữ nguyên định dạng: dùng skill `docx` (sửa XML), rồi chạy `kiem_tra.py` để rà.
-- File `.doc` cũ: `python scripts/xem_truoc.py --docx <file.doc>` để chuyển sang `.docx`.
+- Muốn sửa một file .docx có sẵn của Sở mà giữ nguyên định dạng: dùng skill `docx` (sửa XML), rồi chạy `soanthao kiem-tra` để rà.
+- File `.doc` cũ: `soanthao xem-truoc --docx <file.doc>` để chuyển sang `.docx`.
 - Văn bản Đảng (chi bộ, đảng ủy) **không** dùng skill này — dùng skill `van-ban-the-thuc` (HD 36).
 - Loại không có trong danh sách: đặt `"ten_loai": "BẢN CAM KẾT", "ky_hieu_loai": "CK"`.

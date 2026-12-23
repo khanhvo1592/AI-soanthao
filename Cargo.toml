@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/vanban-core", "crates/vanban-docx", "crates/vanban-cli"]
+members = ["crates/vanban-core", "crates/vanban-docx", "crates/vanban-kiemtra", "crates/vanban-word", "crates/vanban-ai", "crates/vanban-cli", "app/src-tauri"]
 
 [workspace.package]
 version = "0.1.0"
@@ -16,3 +16,6 @@ regex = "1"
 clap = { version = "4", features = ["derive"] }
 vanban-core = { path = "crates/vanban-core" }
 vanban-docx = { path = "crates/vanban-docx" }
+vanban-kiemtra = { path = "crates/vanban-kiemtra" }
+vanban-word = { path = "crates/vanban-word" }
+vanban-ai = { path = "crates/vanban-ai" }
