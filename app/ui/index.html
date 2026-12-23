@@ -32,7 +32,8 @@
   #thetab .tb.tep:hover { background:var(--xanh2); }
   #thetab .tb.ngucanh { color:#a4373a; } #thetab .tb.ngucanh.on::after { background:#a4373a; }
   #thetab .tb.gon { font-size:15px; padding:4px 12px; color:var(--mo); }
-  body.rb-gon #ribbon { display:none; position:absolute; left:0; right:0; z-index:12; box-shadow:0 6px 16px rgba(0,0,0,.18); }
+  #thanhmenu { position:relative; flex:none; }
+  body.rb-gon #ribbon { display:none; position:absolute; top:100%; left:0; right:0; z-index:12; box-shadow:0 6px 16px rgba(0,0,0,.18); }
   body.rb-gon.rb-mo #ribbon { display:block; }
   body.rb-gon #thetab .tb.on:not(.tep)::after { display:none; }
   body.rb-gon.rb-mo #thetab .tb.on:not(.tep)::after { display:block; }
@@ -231,6 +232,7 @@
   <button class="xuat" onclick="xuat()" title="Lưu và dựng file .docx đúng thể thức"><i data-ic="word"></i>Xuất Word</button>
 </div>
 
+<div id="thanhmenu">
 <div id="thetab">
   <button class="tb tep" onclick="moBackstage('mo')">Tệp</button>
   <button class="tb on" data-t="home" onclick="chonRb('home')">Trang chủ</button>
@@ -374,6 +376,7 @@
       <button class="rs" onclick="bangOp('doRong')"><i data-ic="ruler"></i>Độ rộng cột (cm)…</button>
       <button class="rs" onclick="bangOp('tieuDe')"><i data-ic="heading"></i>Tiêu đề bảng…</button></div></div><div class="ten">Bố cục</div></div>
   </div>
+</div>
 </div>
 
 <div id="giua">
@@ -837,6 +840,7 @@ function veNgatTrang() {
 function gonRibbon(gon) {
   gon = gon ?? !document.body.classList.contains("rb-gon");
   document.body.classList.toggle("rb-gon", gon); document.body.classList.remove("rb-mo");
+  g("ribbon").style.top = "";
   g("btnGon").textContent = gon ? "˅" : "˄";
   g("btnGon").title = gon ? "Ghim menu (Ctrl+F1)" : "Thu gọn menu (Ctrl+F1)";
   try { localStorage.setItem("rbGon", gon ? "1" : ""); } catch(e) {}
@@ -844,11 +848,10 @@ function gonRibbon(gon) {
 }
 function moTamRibbon() {
   if (!document.body.classList.contains("rb-gon")) return;
-  g("ribbon").style.top = g("thetab").getBoundingClientRect().bottom + "px";
   document.body.classList.add("rb-mo");
 }
 document.addEventListener("mousedown", e => {
-  if (document.body.classList.contains("rb-mo") && !e.target.closest("#ribbon, #thetab")) document.body.classList.remove("rb-mo");
+  if (document.body.classList.contains("rb-mo") && !e.target.closest("#thanhmenu")) document.body.classList.remove("rb-mo");
 });
 function chonRb(t) {
   moTamRibbon();
