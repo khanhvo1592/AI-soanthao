@@ -9,6 +9,7 @@ Skill này dựng file `.docx` bằng script (không gõ tay XML), theo thể th
 
 - Quy định thể thức chi tiết (cỡ chữ, kiểu chữ, vị trí từng thành phần): `references/the-thuc-nd30.md`
 - Thông lệ riêng của Sở (ký hiệu, người ký, nơi nhận, cách hành văn): `references/thong-le-so.md`
+- Căn cứ pháp lý, điều khoản, mức phạt: tra nguyên văn trong kho của skill `van-ban-qppl` trước khi viện dẫn
 - Ví dụ spec: `vi-du/cong_van.json`, `vi-du/quyet_dinh.json`, `vi-du/to_trinh.json`
 
 ## Quy trình

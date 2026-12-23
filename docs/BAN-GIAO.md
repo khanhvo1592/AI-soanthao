@@ -76,6 +76,7 @@ AI-soanthao/
 │  ├─ scripts/giao_dien/         server.py (HTTP cục bộ), index.html (giao diện), ai.py (gọi `claude -p`)
 │  ├─ references/                the-thuc-nd30.md, thong-le-so.md, ket-luan-giam-dinh.md
 │  └─ vi-du/*.json               spec mẫu (tên người đều là tên giả)
+├─ .claude/skills/van-ban-qppl/  kho văn bản QPPL bổ sung dần: scripts/qppl.py (nap, ds, tra), kho/*.md, kho/danh-muc.json
 ├─ dong-goi/                     đóng gói bản Python: PyInstaller + Inno Setup (build.ps1, app.py)
 ├─ .claude/launch.json           chạy giao diện Python ở cổng 8766 để thử
 └─ (không có trong kho, xem mục 6) cau-hinh.json, mau/, van-ban/, thu/, kho-van-phong/, GiamDinh/, mau-giam-dinh/
