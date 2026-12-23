@@ -1,0 +1,28 @@
+[package]
+name = "soan-thao-van-ban"
+description = "Ứng dụng soạn thảo văn bản hành chính đúng thể thức NĐ 30/2020/NĐ-CP"
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.85"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+vanban-core = { path = "../../crates/vanban-core" }
+vanban-docx = { path = "../../crates/vanban-docx" }
+vanban-kiemtra = { path = "../../crates/vanban-kiemtra" }
+vanban-word = { path = "../../crates/vanban-word" }
+vanban-ai = { path = "../../crates/vanban-ai" }
+
+[lib]
+name = "soan_thao_van_ban_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "SoanThaoVanBan"
+path = "src/main.rs"
