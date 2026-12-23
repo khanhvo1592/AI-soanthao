@@ -64,6 +64,7 @@ AI-soanthao/
 │  └─ src-tauri/                 ứng dụng Tauri 2 (`SoanThaoVanBan.exe`)
 ├─ cau-hinh.mau.json             hồ sơ cơ quan mẫu công khai ("Sở Y tỉnh X")
 ├─ .claude/skills/soan-van-ban-so/   skill cho Claude: SKILL.md, vi-du, references
+├─ .claude/skills/van-ban-qppl/  kho văn bản QPPL bổ sung dần: scripts/qppl.py (nap, ds, tra), kho/*.md, kho/danh-muc.json
 ├─ dong-goi/                     đóng gói bản Rust + Inno Setup (build.ps1)
 ├─ legacy/python/                bản Python cũ, không còn được phần mềm gọi
 └─ (không có trong kho, xem mục 6) cau-hinh.json, mau/, van-ban/, thu/, kho-van-phong/, GiamDinh/, mau-giam-dinh/
