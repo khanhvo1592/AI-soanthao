@@ -78,7 +78,7 @@ AI-soanthao/
 │  └─ vi-du/*.json               spec mẫu (tên người đều là tên giả)
 ├─ dong-goi/                     đóng gói bản Python: PyInstaller + Inno Setup (build.ps1, app.py)
 ├─ .claude/launch.json           chạy giao diện Python ở cổng 8766 để thử
-└─ (không có trong kho, xem mục 6) cau-hinh.json, mau/, van-ban/, thu/, kho-van-phong/, GiamDinh/, mau-giam-dinh/
+└─ (không có trong kho, xem mục 6) cau-hinh.json, mau/, van-ban/, thu/, kho-van-phong/, GiamDinh/, mau-giam-dinh/, YC_CCTT/
 ```
 
 ## 5. Chạy, kiểm thử, đối chiếu
@@ -105,7 +105,7 @@ python -X utf8 cong-cu\doi_chieu.py --ho-so cau-hinh.mau.json                   
 
 Kho là **công khai**. Thư mục làm việc trên máy người dùng có dữ liệu thật: họ tên lãnh đạo, công văn nội bộ, **hồ sơ giám định tư pháp có dữ liệu cá nhân và tài liệu tố tụng**.
 
-- `.gitignore` đã chặn: `cau-hinh.json`, `mau/`, `van-ban/`, `thu/`, `kho-van-phong/`, `GiamDinh/`, `mau-giam-dinh/`, `_xem*/`, `_pdf/`, `dong-goi/build|dist|Output/`, `target/`, `index_cu.html`. **Không bỏ dòng nào.**
+- `.gitignore` đã chặn: `cau-hinh.json`, `mau/`, `van-ban/`, `thu/`, `kho-van-phong/`, `GiamDinh/`, `mau-giam-dinh/`, `YC_CCTT/`, `_xem*/`, `_pdf/`, `dong-goi/build|dist|Output/`, `target/`, `index_cu.html`. **Không bỏ dòng nào.**
 - Không bao giờ chép nội dung từ các thư mục trên vào file trong kho (ví dụ, phép thử, tài liệu). Ví dụ mới dùng tên giả: Nguyễn Văn A, Trần Văn B, Lê Thị C, Phạm Thị D, "Sở Y tỉnh X".
 - Không ghi số quyết định trưng cầu, số công văn của cơ quan tố tụng, tên đối tượng giám định vào kho.
 - Trước mỗi lần đẩy lên GitHub: `git add -A --dry-run` để xem danh sách file, rồi rà tên người, số điện thoại, email, khóa API, số hồ sơ vụ việc.
