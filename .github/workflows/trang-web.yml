@@ -1,0 +1,33 @@
+# Đăng thư mục trang-web/ lên GitHub Pages mỗi khi nhánh main đổi.
+# Cần bật một lần: Settings > Pages > Source = "GitHub Actions".
+name: Trang web giới thiệu
+
+on:
+  push:
+    branches: [main]
+    paths: ["trang-web/**", ".github/workflows/trang-web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  dang:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dang.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: trang-web
+      - id: dang
+        uses: actions/deploy-pages@v4
