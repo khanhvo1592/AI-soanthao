@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soạn thảo văn bản hành chính đúng thể thức Nghị định 30</title>
+<meta name="description" content="Ứng dụng Windows giúp cán bộ, công chức soạn công văn, quyết định, tờ trình đúng thể thức Nghị định 30/2020/NĐ-CP, xuất file Word và tự rà lỗi thể thức.">
+<link rel="canonical" href="https://khanhvo1592.github.io/AI-soanthao/">
+<link rel="icon" href="favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Soạn thảo văn bản hành chính đúng thể thức Nghị định 30">
+<meta property="og:description" content="Bạn viết nội dung, ứng dụng lo thể thức: dựng file Word, rà lỗi, so sánh hai bản.">
+<meta property="og:url" content="https://khanhvo1592.github.io/AI-soanthao/">
+<meta property="og:image" content="https://khanhvo1592.github.io/AI-soanthao/anh/chia-se.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root { --ban:#dfe5ec; --ban2:#eef1f5; --giay:#fff; --muc:#16233a; --mo:#4c5b73; --xanh:#2b579a; --xanh-dam:#1d3f73; --but:#c2321f; --vien:#c6cfdb; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:76px; }
+body { margin:0; background:var(--ban2); color:var(--muc); font:17px/1.65 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif; }
+img, video { max-width:100%; display:block; }
+a { color:var(--xanh); text-underline-offset:3px; }
+:focus-visible { outline:3px solid var(--but); outline-offset:3px; border-radius:4px; }
+.bo { width:min(1160px, 100% - 40px); margin-inline:auto; }
+h1, h2, h3 { line-height:1.22; margin:0; text-wrap:balance; letter-spacing:-.01em; }
+h2 { font-size:clamp(1.65rem, 3.4vw, 2.35rem); font-weight:700; }
+h3 { font-size:1.3rem; font-weight:600; }
+p { margin:0; }
+.dan { color:var(--mo); max-width:62ch; margin-top:14px; }
+
+header { position:sticky; top:0; z-index:5; background:var(--xanh); color:#fff; }
+header .bo { display:flex; align-items:center; gap:26px; height:58px; }
+header a { color:#fff; text-decoration:none; font-size:15px; }
+header nav { display:flex; gap:24px; margin-left:auto; }
+header nav a:hover { text-decoration:underline; }
+.hieu { display:flex; align-items:center; gap:10px; font-weight:600; white-space:nowrap; }
+.hieu b { background:#fff; color:var(--xanh); border-radius:6px; padding:3px 7px; font-size:14px; line-height:1.4; }
+
+.mo { background:var(--ban); padding:64px 0 72px; }
+.mo .bo { display:grid; grid-template-columns:1fr minmax(0, 510px); gap:64px; align-items:center; }
+h1 { font-size:clamp(2.3rem, 5vw, 3.7rem); font-weight:700; line-height:1.1; letter-spacing:-.025em; }
+.mo .dan { font-size:1.12rem; margin-top:22px; max-width:46ch; }
+.nuts { display:flex; flex-wrap:wrap; gap:12px; margin-top:32px; }
+.nut { display:inline-flex; align-items:center; min-height:48px; padding:10px 22px; border-radius:6px; font-weight:600; font-size:16px; text-decoration:none; border:1.5px solid var(--xanh); color:var(--xanh); }
+.nut:hover { background:#fff; }
+.nut.chinh { background:var(--xanh); color:#fff; }
+.nut.chinh:hover { background:var(--xanh-dam); }
+.nho { font-size:14.5px; color:var(--mo); margin-top:18px; max-width:50ch; }
+
+/* Tờ A4 đúng tỉ lệ: 1 cm = 100/21 cqw */
+.khung-giay { container-type:inline-size; }
+.giay { --cm:calc(100cqw / 21); position:relative; aspect-ratio:21/29.7; background:var(--giay); color:#000; padding:calc(2*var(--cm)) calc(2*var(--cm)) 0 calc(3*var(--cm));
+  font-family:"Times New Roman",Tinos,serif; font-size:calc(.494*var(--cm)); line-height:1.28; box-shadow:0 1px 2px #16233a33, 0 18px 40px #16233a2b; }
+.giay p { text-align:justify; text-indent:calc(1.27*var(--cm)); margin-top:calc(.21*var(--cm)); }
+.dau { display:grid; grid-template-columns:5.6fr 10.4fr; text-align:center; margin-left:calc(-.5*var(--cm)); font-size:calc(.459*var(--cm)); white-space:nowrap; }
+.dau .g::after { content:""; display:block; height:1px; background:#000; margin:calc(.07*var(--cm)) auto 0; width:calc(2.3*var(--cm)); }
+.dau .g.d::after { width:calc(6*var(--cm)); }
+.dau .duoi { margin-top:calc(.3*var(--cm)); }
+.kinh { display:grid; grid-template-columns:auto auto; justify-content:center; column-gap:.3em; margin:calc(.8*var(--cm)) 0 calc(.7*var(--cm)); }
+.giay table { width:100%; border-collapse:collapse; margin:calc(.25*var(--cm)) 0; }
+.giay th, .giay td { border:1px solid #000; padding:calc(.08*var(--cm)) calc(.15*var(--cm)); }
+.giay td:first-child { text-align:center; }
+.cuoi { display:grid; grid-template-columns:1fr 1fr; margin-top:calc(.6*var(--cm)); }
+.cuoi .nn { font-size:calc(.388*var(--cm)); }
+.cuoi .kt { text-align:center; font-weight:700; }
+.cuoi .kt span { display:block; margin-top:calc(2.3*var(--cm)); }
+.so { position:absolute; width:26px; height:26px; border-radius:50%; background:var(--but); color:#fff; font:600 14px/26px "Be Vietnam Pro","Segoe UI",sans-serif; text-align:center; transform:translate(-50%,-50%); }
+.le { position:absolute; color:var(--but); font:500 12px/1 "Be Vietnam Pro","Segoe UI",sans-serif; display:grid; place-items:center; white-space:nowrap; }
+.le::before { content:""; position:absolute; inset:0; border:solid var(--but); border-width:0 1px; clip-path:none; }
+.le i { background:#fff; padding:2px 3px; font-style:normal; z-index:1; }
+.le::after { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--but); }
+
+section { padding:84px 0; }
+.chu-giai { list-style:none; padding:0; margin:40px 0 0; display:grid; grid-template-columns:repeat(3, 1fr); gap:30px 44px; }
+.chu-giai li { display:grid; grid-template-columns:26px 1fr; gap:14px; }
+.chu-giai .so { position:static; transform:none; margin-top:1px; }
+.chu-giai b { display:block; font-weight:600; }
+.chu-giai span.t { color:var(--mo); font-size:16px; }
+
+.phim { background:var(--muc); color:#fff; }
+.phim .dan { color:#b9c5d8; }
+.phim video { width:100%; aspect-ratio:16/9; margin-top:36px; border-radius:8px; background:#0b142c; }
+
+.viec { display:grid; grid-template-columns:5fr 7fr; gap:56px; align-items:center; padding:44px 0; }
+.viec:nth-of-type(even) .hinh { order:-1; }
+.viec:nth-of-type(even) { grid-template-columns:7fr 5fr; }
+.viec p { color:var(--mo); margin-top:12px; }
+.hinh { border:1px solid var(--vien); border-radius:8px; overflow:hidden; background:#fff; }
+.hinh img { width:100%; height:auto; }
+
+.loai { background:var(--ban); }
+.loai ul { list-style:none; padding:0; margin:34px 0 0; display:flex; flex-wrap:wrap; gap:8px 0; font:clamp(1.25rem, 2.5vw, 1.75rem)/1.5 "Times New Roman",Tinos,serif; }
+.loai li:not(:last-child)::after { content:";"; margin-right:.45em; color:var(--but); }
+.loai li:last-child::after { content:"./."; color:var(--but); }
+
+.hai { display:grid; grid-template-columns:1fr 1fr; gap:64px; }
+.hai p { color:var(--mo); margin-top:14px; }
+
+.cai { background:#fff; border-block:1px solid var(--vien); }
+.cai ol { padding-left:1.3em; margin:30px 0 0; }
+.cai li { margin-bottom:24px; padding-left:6px; }
+.cai li::marker { font-weight:600; color:var(--xanh); }
+pre { position:relative; background:var(--muc); color:#eaf0fa; border-radius:6px; margin:10px 0 0; padding:15px 96px 15px 18px; white-space:pre-wrap; overflow-wrap:anywhere; font:15px/1.6 Consolas,"Cascadia Mono",monospace; }
+.chep { position:absolute; right:8px; top:8px; min-height:36px; padding:4px 14px; border:1px solid #6d7f9e; border-radius:5px; background:var(--muc); color:#fff; font:500 14px "Be Vietnam Pro","Segoe UI",sans-serif; cursor:pointer; }
+.chep:hover { background:#2a3a57; }
+.can { margin:0; padding:0; list-style:none; }
+.can li { padding:14px 0; border-bottom:1px solid var(--vien); margin:0; }
+.can b { display:block; font-weight:600; }
+.can span { color:var(--mo); font-size:16px; }
+.cai .hai { grid-template-columns:7fr 5fr; margin-top:36px; }
+.cai .hai > * { min-width:0; }
+
+footer { padding:44px 0; font-size:15px; color:var(--mo); }
+footer .bo { display:flex; flex-wrap:wrap; gap:12px 32px; justify-content:space-between; }
+
+@media (max-width:900px) {
+  header nav a:not(.gh) { display:none; }
+  .mo { padding:44px 0 52px; }
+  .mo .bo, .viec, .viec:nth-of-type(even), .hai, .cai .hai { grid-template-columns:minmax(0, 1fr); gap:32px; }
+  .viec:nth-of-type(even) .hinh { order:0; }
+  .chu-giai { grid-template-columns:1fr; gap:22px; }
+  section { padding:60px 0; }
+  .so { width:22px; height:22px; line-height:22px; font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<header><div class="bo">
+  <a class="hieu" href="#"><b>VB</b>Soạn thảo văn bản</a>
+  <nav aria-label="Mục trong trang">
+    <a href="#video">Video</a><a href="#chuc-nang">Chức năng</a><a href="#cai-dat">Cài đặt</a>
+    <a class="gh" href="https://github.com/khanhvo1592/AI-soanthao">GitHub</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="mo"><div class="bo">
+  <div>
+    <h1>Bạn viết nội dung. Thể thức để máy lo.</h1>
+    <p class="dan">Ứng dụng Windows giúp cán bộ, công chức soạn công văn, quyết định, tờ trình đúng thể thức Nghị định 30/2020/NĐ-CP và xuất thẳng ra file Word.</p>
+    <div class="nuts">
+      <a class="nut chinh" href="#video">Xem video 2 phút</a>
+      <a class="nut" id="nutTai" href="#cai-dat">Cách cài đặt</a>
+    </div>
+    <p class="nho" id="ghiTai">Chưa có bộ cài đóng gói sẵn. Hiện bạn có thể tự dựng từ mã nguồn.</p>
+  </div>
+  <div class="khung-giay">
+    <div class="giay" role="img" aria-label="Công văn mẫu của Sở Y tỉnh X trên khổ A4, đánh số sáu chỗ ứng dụng tự trình bày">
+      <div class="le" style="left:0;top:47%;width:14.286%;height:16px"><i>3 cm</i></div>
+      <div class="le" style="right:0;top:47%;width:9.524%;height:16px"><i>2 cm</i></div>
+      <div class="dau">
+        <div>UBND TỈNH X<div class="g"><b>SỞ Y</b></div></div>
+        <div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><div class="g d"><b>Độc lập - Tự do - Hạnh phúc</b></div></div>
+        <div class="duoi">Số: 25/SY-VP<br>V/v tổ chức lớp tập huấn<br>kỹ năng số</div>
+        <div class="duoi"><i>X, ngày 05 tháng 01 năm 2027</i></div>
+      </div>
+      <div class="kinh"><span>Kính gửi:</span><span>- Ủy ban nhân dân các xã, phường;<br>- Các phòng, đơn vị thuộc Sở.</span></div>
+      <p>Nhằm nâng cao kỹ năng số cho đội ngũ cán bộ, công chức cấp xã, Sở Y tổ chức lớp tập huấn kỹ năng số, cụ thể như sau:</p>
+      <p><b>1. Thời gian:</b> 02 ngày, ngày 20/01/2027 và ngày 21/01/2027.</p>
+      <table><tr><th>STT</th><th>Nội dung</th><th>Thời gian</th></tr><tr><td>1</td><td>Khai thác nền tảng số dùng chung</td><td>20/01/2027</td></tr><tr><td>2</td><td>An toàn thông tin trong xử lý công việc</td><td>21/01/2027</td></tr></table>
+      <p><b>2. Địa điểm:</b> Hội trường Sở Y.</p>
+      <p><b>3. Thành phần:</b> Mỗi xã, phường cử 02 cán bộ, công chức; gửi danh sách về Văn phòng Sở <b>trước ngày 15/01/2027</b>. Học viên mang theo máy tính xách tay.</p>
+      <p><b>4. Tổ chức thực hiện:</b> Các phòng, đơn vị thuộc Sở theo chức năng, nhiệm vụ phối hợp với Văn phòng Sở chuẩn bị các điều kiện cần thiết để tổ chức lớp tập huấn.</p>
+      <p>Sở Y đề nghị các đơn vị quan tâm, phối hợp thực hiện./.</p>
+      <div class="cuoi"><div class="nn"><b><i>Nơi nhận:</i></b><br>- Như trên;<br>- Lưu: VT, VP.</div><div class="kt">KT. GIÁM ĐỐC<br>PHÓ GIÁM ĐỐC<span>Nguyễn Văn A</span></div></div>
+      <span class="so" style="left:93.5%;top:8%">1</span>
+      <span class="so" style="left:8%;top:12.8%">2</span>
+      <span class="so" style="left:87%;top:12.8%">3</span>
+      <span class="so" style="left:7%;top:32%">4</span>
+      <span class="so" style="left:8%;top:65%">5</span>
+      <span class="so" style="left:89%;top:65.5%">6</span>
+    </div>
+  </div>
+</div></div>
+
+<section aria-labelledby="h-lo"><div class="bo">
+  <h2 id="h-lo">Sáu phần ứng dụng tự trình bày</h2>
+  <ol class="chu-giai">
+    <li><span class="so" aria-hidden="true">1</span><div><b>Quốc hiệu, tiêu ngữ</b><span class="t">Đúng cỡ chữ, kiểu chữ và đường gạch chân.</span></div></li>
+    <li><span class="so" aria-hidden="true">2</span><div><b>Số, ký hiệu, trích yếu</b><span class="t">Ghép tự động từ tên viết tắt của cơ quan và phòng soạn.</span></div></li>
+    <li><span class="so" aria-hidden="true">3</span><div><b>Địa danh, ngày tháng</b><span class="t">Ghi đủ ngày, chỉ ghi tháng hoặc để trống chờ văn thư.</span></div></li>
+    <li><span class="so" aria-hidden="true">4</span><div><b>Khổ giấy, lề, phông chữ</b><span class="t">A4, lề trái 3 cm, lề phải 2 cm, Times New Roman cỡ 14.</span></div></li>
+    <li><span class="so" aria-hidden="true">5</span><div><b>Nơi nhận</b><span class="t">Cỡ chữ nhỏ, gạch đầu dòng, dòng “Lưu” ở cuối.</span></div></li>
+    <li><span class="so" aria-hidden="true">6</span><div><b>Quyền hạn, chức vụ, người ký</b><span class="t">Chọn người ký từ danh sách. Khối chữ ký không bị rớt lẻ sang trang sau.</span></div></li>
+  </ol>
+</div></section>
+
+<section class="phim" id="video" aria-labelledby="h-phim"><div class="bo">
+  <h2 id="h-phim">Xem cả quy trình trong hai phút</h2>
+  <p class="dan">Quay trên ứng dụng thật với dữ liệu mẫu. Các đoạn chờ AI và Word đã tua nhanh. Video có phụ đề, không có lời đọc.</p>
+  <video controls preload="none" playsinline poster="anh/bia-video.webp" src="gioi-thieu.mp4"><a href="gioi-thieu.mp4">Tải video giới thiệu</a></video>
+</div></section>
+
+<section id="chuc-nang" aria-labelledby="h-cn"><div class="bo">
+  <h2 id="h-cn">Theo bạn suốt một văn bản</h2>
+  <article class="viec">
+    <div><h3>Soạn bằng AI từ vài ý chính</h3><p>Nhập gửi ai, về việc gì, thời hạn nào. Nội dung đổ thẳng vào trang để bạn sửa tiếp, kèm danh sách những điểm cần kiểm tra lại.</p></div>
+    <div class="hinh"><img loading="lazy" src="anh/ai-soan.webp" alt="Công văn do AI soạn, bên phải là các điểm cần người soạn kiểm tra"></div>
+  </article>
+  <article class="viec">
+    <div><h3>Rà văn phong như có người đọc soát</h3><p>AI chỉ ra từng chỗ chưa ổn và đề xuất câu thay thế. Bấm vào mục nào, trang nhảy tới đúng đoạn đó.</p></div>
+    <div class="hinh"><img loading="lazy" src="anh/ra-van-phong.webp" alt="Danh sách góp ý văn phong kèm câu đề xuất"></div>
+  </article>
+  <article class="viec">
+    <div><h3>Kiểm tra thể thức trên chính file Word</h3><p>Khổ giấy, lề, phông chữ, Quốc hiệu, số ký hiệu, chữ ký: mục nào đạt, mục nào lỗi đều ghi rõ. Xem trước bằng Microsoft Word thật trước khi in.</p></div>
+    <div class="hinh"><img loading="lazy" src="anh/kiem-tra.webp" alt="Bảng kiểm tra thể thức với các mục đều đạt"></div>
+  </article>
+  <article class="viec">
+    <div><h3>So sánh hai bản, thấy ngay chỗ khác</h3><p>Đối chiếu bản đang soạn với bản đã lưu hoặc file Word. Phần thêm, bớt và sửa được tô màu riêng.</p></div>
+    <div class="hinh"><img loading="lazy" src="anh/so-sanh.webp" alt="Kết quả so sánh: chữ thêm màu xanh, chữ bớt gạch đỏ"></div>
+  </article>
+  <article class="viec">
+    <div><h3>Cơ quan nào cũng dùng được</h3><p>Khai tên cơ quan, ký hiệu, người ký và nơi nhận một lần. Từ đó mọi văn bản tự mang đúng thông tin của cơ quan bạn.</p></div>
+    <div class="hinh"><img loading="lazy" src="anh/cai-dat.webp" alt="Màn hình cài đặt cơ quan với khung xem trước phần đầu văn bản"></div>
+  </article>
+</div></section>
+
+<section class="loai" aria-labelledby="h-loai"><div class="bo">
+  <h2 id="h-loai">Các loại văn bản soạn được</h2>
+  <ul><li>Công văn</li><li>Quyết định</li><li>Tờ trình</li><li>Kế hoạch</li><li>Báo cáo</li><li>Thông báo</li><li>Giấy mời</li><li>Hướng dẫn</li><li>Biên bản</li><li>Chương trình</li><li>Phương án</li><li>Đề án</li><li>Quy chế</li><li>Kết luận giám định tư pháp</li></ul>
+</div></section>
+
+<section aria-labelledby="h-dl"><div class="bo hai">
+  <div><h2 id="h-dl">Văn bản nằm trên máy bạn</h2><p>Văn bản, mẫu và hồ sơ cơ quan được lưu trong thư mục do bạn chọn. Soạn, kiểm tra thể thức, so sánh và xuất Word đều không cần AI.</p></div>
+  <div><h2>Khi dùng AI, nội dung được gửi đi</h2><p>Khi bạn bấm các nút AI, nội dung liên quan được gửi tới dịch vụ Claude. Không dùng các nút này với văn bản mật hoặc hồ sơ có dữ liệu cá nhân. Người soạn luôn phải đọc lại trước khi trình ký.</p></div>
+</div></section>
+
+<section class="cai" id="cai-dat" aria-labelledby="h-cai"><div class="bo">
+  <h2 id="h-cai">Cài đặt từ mã nguồn</h2>
+  <p class="dan" id="danCai">Dành cho người quen dùng dòng lệnh. Bộ cài một cú bấm sẽ đăng ở <a href="https://github.com/khanhvo1592/AI-soanthao/releases">trang Releases</a> khi phát hành.</p>
+  <div class="hai">
+    <ol>
+      <li>Tải mã nguồn về máy.<pre><code>git clone https://github.com/khanhvo1592/AI-soanthao.git</code></pre></li>
+      <li>Vào thư mục vừa tải.<pre><code>cd AI-soanthao</code></pre></li>
+      <li>Dựng ứng dụng. Lần đầu mất vài phút.<pre><code>cargo build --release -p soan-thao-van-ban</code></pre></li>
+      <li>Mở ứng dụng, rồi vào <b>Tệp &gt; Cài đặt cơ quan</b> để khai thông tin cơ quan bạn.<pre><code>.\target\release\SoanThaoVanBan.exe</code></pre></li>
+    </ol>
+    <ul class="can">
+      <li><b>Windows 10 trở lên</b><span>Cần có WebView2, thường đã kèm sẵn trong Windows.</span></li>
+      <li><b>Microsoft Word</b><span>Để xem trước và kiểm tra thể thức. Xuất file .docx thì không cần.</span></li>
+      <li><b>Rust 1.85 trở lên</b><span>Kèm Visual Studio Build Tools (C++), chỉ cần khi tự dựng.</span></li>
+      <li><b>Claude Code, đã đăng nhập</b><span>Chỉ cần khi dùng các chức năng AI.</span></li>
+    </ul>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="bo">
+  <span>Tên cơ quan, người ký và số liệu trên trang này là dữ liệu mẫu.</span>
+  <span><a href="https://github.com/khanhvo1592/AI-soanthao/issues">Báo lỗi, góp ý</a></span>
+</div></footer>
+
+<script>
+document.querySelectorAll("pre").forEach(p => {
+  const b = document.createElement("button"); b.className = "chep"; b.type = "button"; b.textContent = "Chép";
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(p.querySelector("code").textContent); b.textContent = "Đã chép"; }
+    catch { getSelection().selectAllChildren(p.querySelector("code")); b.textContent = "Nhấn Ctrl+C"; }
+    setTimeout(() => b.textContent = "Chép", 1800);
+  };
+  p.append(b);
+});
+// Có bản phát hành kèm bộ cài thì đổi nút thành tải về.
+fetch("https://api.github.com/repos/khanhvo1592/AI-soanthao/releases?per_page=5").then(r => r.ok ? r.json() : []).then(ds => {
+  for (const r of ds) {
+    const f = !r.draft && !r.prerelease && r.assets.find(a => a.name.endsWith(".exe"));
+    if (!f) continue;
+    const n = document.getElementById("nutTai"); n.href = f.browser_download_url; n.textContent = "Tải bộ cài";
+    document.getElementById("ghiTai").textContent = `Bản ${r.tag_name} cho Windows, ${(f.size / 1048576).toFixed(1).replace(".", ",")} MB.`;
+    return;
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>

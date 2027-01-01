@@ -65,6 +65,7 @@ AI-soanthao/
 ├─ cau-hinh.mau.json             hồ sơ cơ quan mẫu công khai ("Sở Y tỉnh X")
 ├─ .claude/skills/soan-van-ban-so/   skill cho Claude: SKILL.md, vi-du, references
 ├─ dong-goi/                     đóng gói bản Rust + Inno Setup (build.ps1)
+├─ trang-web/                    trang giới thiệu (GitHub Pages), đăng bằng .github/workflows/trang-web.yml
 ├─ legacy/python/                bản Python cũ, không còn được phần mềm gọi
 └─ (không có trong kho, xem mục 6) cau-hinh.json, mau/, van-ban/, thu/, kho-van-phong/, GiamDinh/, mau-giam-dinh/
 ```
