@@ -6,8 +6,32 @@ $GOC = Resolve-Path "$DG\.."
 $VER = "2.0.0"
 Set-Location $GOC
 
-cargo build --release -p soan-thao-van-ban -p vanban-cli
+# Không để đường dẫn máy dựng (có tên đăng nhập Windows) lọt vào file .exe
+$CARGO = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { "$env:USERPROFILE\.cargo" }
+$SYSROOT = (rustc --print sysroot)
+$co = @(
+  "--remap-path-prefix=$env:USERPROFILE=~",
+  "--remap-path-prefix=$SYSROOT=rust",
+  "--remap-path-prefix=$CARGO=cargo",
+  "--remap-path-prefix=$GOC=soanthao",
+  "-Clink-arg=/PDBALTPATH:%_PDB%"
+)
+$cuCo = $env:CARGO_ENCODED_RUSTFLAGS
+$env:CARGO_ENCODED_RUSTFLAGS = $co -join [char]0x1f
+try { cargo build --release -p soan-thao-van-ban -p vanban-cli } finally { $env:CARGO_ENCODED_RUSTFLAGS = $cuCo }
 if ($LASTEXITCODE -ne 0) { throw "cargo build lỗi" }
+
+# Tauri luôn nhúng đường dẫn thư mục mã nguồn, không đổi được bằng cờ biên dịch:
+# đừng dựng bản phát hành từ thư mục nằm trong C:\Users\<tên> (bước dưới sẽ chặn).
+foreach ($ten in "SoanThaoVanBan.exe", "soanthao.exe") {
+  $byte = [IO.File]::ReadAllBytes("$GOC\target\release\$ten")
+  foreach ($ma in [Text.Encoding]::GetEncoding(28591), [Text.Encoding]::Unicode) {
+    $chu = $ma.GetString($byte)
+    foreach ($duong in $env:USERPROFILE, $env:USERPROFILE.Replace("\", "/")) {
+      if ($chu.IndexOf($duong, [StringComparison]::OrdinalIgnoreCase) -ge 0) { throw "$ten còn chứa đường dẫn máy dựng: $duong" }
+    }
+  }
+}
 
 $DIST = "$DG\dist\SoanThaoVanBan"
 Remove-Item $DIST -Recurse -Force -ErrorAction SilentlyContinue
