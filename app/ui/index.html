@@ -190,7 +190,7 @@
   .ds-file .f:hover { background:#f3f2f1; }
   .ds-file .f svg { color:var(--xanh); }
 
-  .cd { display:flex; gap:30px; align-items:flex-start; flex-wrap:wrap-reverse; }
+  .cd { display:flex; gap:30px; align-items:flex-end; flex-wrap:wrap-reverse; }
   .cd-trai { flex:1 1 440px; max-width:720px; }
   .cd-phai { flex:0 1 440px; position:sticky; top:0; }
   @media (max-width:1100px) { #bs-phai { padding:20px 22px; } #bs-trai { width:190px; } .cd-phai { position:static; } }
@@ -932,12 +932,12 @@ async function kiemTra() {
   const r = await api("/api/xem-word", {spec: docForm()});
   if (r) { hienKiemTra(r.kiem_tra, true); g("stTrang").textContent = `${r.trang.length} trang (Word)`; }
 }
-function hienKiemTra(k, moBen) {
+function hienKiemTra(k, hienBen) {
   const xs = k.dong.filter(l => !l.startsWith("[ĐẠT]")), cb = xs.length - k.so_loi;
   const st = g("stTT");
   st.innerHTML = k.so_loi ? `<span class="stloi">Thể thức: ${k.so_loi} lỗi</span>` + (cb ? `, ${cb} cảnh báo` : "")
                : `<span class="stdat">✓ Thể thức đạt</span>` + (cb ? ` · ${cb} cảnh báo` : "");
-  if (!moBen) return;
+  if (!hienBen) return;
   const cls = l => l.startsWith("[LỖI]") ? "loi" : l.startsWith("[CẢNH") ? "cb" : "dat";
   moBen("Kiểm tra thể thức (NĐ 30)", `<div class="the"><b>${k.so_loi} lỗi, ${cb} cảnh báo</b><div class="nho">Kiểm tra trên file Word dựng từ nội dung hiện tại.</div></div>` +
     k.dong.map(l=>`<div class="${cls(l)}" style="padding:3px 0;border-bottom:1px solid #f3f2f1">${esc(l)}</div>`).join(""));
@@ -1019,7 +1019,7 @@ async function api(url, body) {
   document.body.classList.add("dangtai");
   try {
     return await goiMay(url, body);
-  } catch (e) { bao("⚠ " + e.message, 6000); return null; }
+  } catch (e) { bao("⚠ " + (e.message || e), 6000); return null; }
   finally { document.body.classList.remove("dangtai"); }
 }
 function bao(t, ms=2600) { const b = g("thongbao"); b.textContent = t; b.style.display = "block"; clearTimeout(bao.t); bao.t = setTimeout(()=>b.style.display="none", ms); }
@@ -1168,7 +1168,7 @@ async function goiAI(url, body, td) {
   const t0 = Date.now(), dem = setInterval(()=>g("choTxt").textContent = `${td} (${Math.round((Date.now()-t0)/1000)} giây)`, 1000);
   try {
     return await goiMay(url, body);
-  } catch (e) { moHop(`<h2>⚠ Không gọi được AI</h2><p style="white-space:pre-wrap">${esc(e.message)}</p><div style="text-align:right"><button class="nut" onclick="dongHop()">Đóng</button></div>`); return null; }
+  } catch (e) { moHop(`<h2>⚠ Không gọi được AI</h2><p style="white-space:pre-wrap">${esc(e.message || e)}</p><div style="text-align:right"><button class="nut" onclick="dongHop()">Đóng</button></div>`); return null; }
   finally { clearInterval(dem); c.style.display = "none"; }
 }
 async function aiSua(tacVu) {
