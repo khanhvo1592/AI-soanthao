@@ -154,9 +154,9 @@ impl May {
 
     fn duong_an_toan(&self, p: &str, phai_co: bool) -> Result<PathBuf, String> {
         let full = if Path::new(p).is_absolute() { PathBuf::from(p) } else { self.dd.van_ban.join(p) };
-        let full = std::fs::canonicalize(&full).unwrap_or(full);
-        let vb = std::fs::canonicalize(&self.dd.van_ban).unwrap_or(self.dd.van_ban.clone());
-        let mau = std::fs::canonicalize(&self.dd.vi_du).unwrap_or(self.dd.vi_du.clone());
+        let full = chuan_hoa(&full);
+        let vb = chuan_hoa(&self.dd.van_ban);
+        let mau = chuan_hoa(&self.dd.vi_du);
         if !full.starts_with(&vb) && !full.starts_with(&mau) {
             return Err("Đường dẫn ngoài thư mục cho phép".into());
         }
@@ -192,7 +192,7 @@ impl May {
     fn luu(&self, body: &Value) -> Result<Value, String> {
         let path = body.get("path").and_then(|x| x.as_str()).unwrap_or("");
         let p = self.duong_an_toan(path, false)?;
-        let mau = std::fs::canonicalize(&self.dd.vi_du).unwrap_or(self.dd.vi_du.clone());
+        let mau = chuan_hoa(&self.dd.vi_du);
         if p.starts_with(&mau) {
             return Err("Không ghi đè file mẫu — hãy 'Lưu thành' tên mới".into());
         }
@@ -226,7 +226,7 @@ impl May {
     fn xuat(&self, body: &Value) -> Result<Value, String> {
         let path = body.get("path").and_then(|x| x.as_str()).unwrap_or("");
         let p = self.duong_an_toan(path, false)?;
-        let mau = std::fs::canonicalize(&self.dd.vi_du).unwrap_or(self.dd.vi_du.clone());
+        let mau = chuan_hoa(&self.dd.vi_du);
         if p.starts_with(&mau) {
             return Err("Hãy 'Lưu thành' tên mới trước khi xuất".into());
         }
@@ -259,8 +259,8 @@ impl May {
 
     fn mo_word(&self, body: &Value) -> Result<Value, String> {
         let p = PathBuf::from(body.get("docx").and_then(|x| x.as_str()).unwrap_or(""));
-        let p = std::fs::canonicalize(&p).unwrap_or(p);
-        let vb = std::fs::canonicalize(&self.dd.van_ban).unwrap_or(self.dd.van_ban.clone());
+        let p = chuan_hoa(&p);
+        let vb = chuan_hoa(&self.dd.van_ban);
         if !p.starts_with(&vb) {
             return Err("Đường dẫn không hợp lệ".into());
         }
@@ -348,8 +348,8 @@ impl May {
 
     fn luu_lam_mau(&self, body: &Value) -> Result<Value, String> {
         let p = PathBuf::from(body.get("docx").and_then(|x| x.as_str()).unwrap_or(""));
-        let p = std::fs::canonicalize(&p).unwrap_or(p);
-        let vb = std::fs::canonicalize(&self.dd.van_ban).unwrap_or(self.dd.van_ban.clone());
+        let p = chuan_hoa(&p);
+        let vb = chuan_hoa(&self.dd.van_ban);
         if !p.starts_with(&vb) {
             return Err("Đường dẫn không hợp lệ".into());
         }
@@ -358,6 +358,24 @@ impl May {
         std::fs::copy(&p, self.dd.mau.join(ten)).map_err(|e| e.to_string())?;
         let ds = vanban_ai::hoc(&self.dd, None).map_err(|e| e.to_string())?;
         Ok(json!({ "so_mau": ds.len() }))
+    }
+}
+
+/// Đường dẫn tuyệt đối đã chuẩn hóa, bỏ tiền tố `\\?\` của Windows.
+/// File chưa tồn tại (lưu tên mới) thì chuẩn hóa thư mục chứa nó.
+fn chuan_hoa(p: &Path) -> PathBuf {
+    let full = std::fs::canonicalize(p).ok().or_else(|| {
+        let ten = p.file_name()?;
+        Some(std::fs::canonicalize(p.parent()?).ok()?.join(ten))
+    });
+    let Some(full) = full else { return p.to_path_buf() };
+    let chu = full.to_string_lossy();
+    if let Some(mang) = chu.strip_prefix(r"\\?\UNC\") {
+        PathBuf::from(format!(r"\\{mang}"))
+    } else if let Some(o_dia) = chu.strip_prefix(r"\\?\") {
+        PathBuf::from(o_dia)
+    } else {
+        full
     }
 }
 
@@ -431,4 +449,39 @@ fn chrono_gio() -> String {
     let m = (secs / 60) % 60;
     let s = secs % 60;
     format!("{h:02}{m:02}{s:02}")
+}
+
+#[cfg(test)]
+mod kiem_thu {
+    use super::*;
+
+    fn may_tam(ten: &str) -> (May, PathBuf) {
+        let goc = std::env::temp_dir().join(format!("soanthao-thu-{ten}-{}", std::process::id()));
+        let vi_du = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.claude/skills/soan-van-ban-so");
+        let dd = DuongDan::tu(vi_du, goc.clone(), false);
+        dd.khoi_tao().unwrap();
+        (May { dd, xem: goc.join("xem") }, goc)
+    }
+
+    #[test]
+    fn luu_va_xuat_van_ban_moi() {
+        let (mut may, goc) = may_tam("luu-moi");
+        let spec = json!({"loai": "cong_van", "nam": 2027, "trich_yeu": "V/v thử", "kinh_gui": ["Sở Y tỉnh X"], "noi_dung": ["Nội dung./."]});
+        let r = may.goi("/api/luu", Some(json!({"path": "Văn bản mới.json", "spec": spec}))).unwrap();
+        let p = r["path"].as_str().unwrap();
+        assert!(Path::new(p).exists() && !p.starts_with(r"\\?\"), "{p}");
+        let r = may.goi("/api/xuat", Some(json!({"path": "Bản xuất.json", "spec": spec}))).unwrap();
+        assert!(Path::new(r["docx"].as_str().unwrap()).exists());
+        let _ = std::fs::remove_dir_all(goc);
+    }
+
+    #[test]
+    fn chan_luu_ngoai_thu_muc() {
+        let (mut may, goc) = may_tam("luu-ngoai");
+        for p in ["../ngoai.json", "../khong-co/ngoai.json"] {
+            assert!(may.goi("/api/luu", Some(json!({"path": p, "spec": {}}))).is_err(), "{p}");
+        }
+        assert!(!goc.join("ngoai.json").exists());
+        let _ = std::fs::remove_dir_all(goc);
+    }
 }
