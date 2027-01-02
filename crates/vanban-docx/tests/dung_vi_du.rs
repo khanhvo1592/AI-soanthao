@@ -94,6 +94,43 @@ fn phu_luc_danh_so_trang_rieng() {
     assert!(doc.find("Nơi nhận:").unwrap() < doc.find("Phụ lục I<").unwrap());
 }
 
+fn dung_goi(so_trang: &str) -> Vec<u8> {
+    let json = format!(r#"{{"noi_dung":["Theo Phụ lục kèm theo./."],"phu_luc":[{{"ten":"Danh sách","noi_dung":["Một."]}}],"cau_hinh":{{"so_trang":{so_trang}}}}}"#);
+    vanban_docx::tao_docx(&VanBanDay::tu_spec(Spec::tu_json(&json).unwrap(), &HoSoCoQuan::mau()).unwrap()).unwrap()
+}
+
+fn co_phan(docx: &[u8], ten: &str) -> bool {
+    zip::ZipArchive::new(Cursor::new(docx)).unwrap().by_name(ten).is_ok()
+}
+
+#[test]
+fn so_trang_o_chan_trang_can_phai() {
+    let goi = dung_goi(r#"{"vi_tri":"duoi","can_le":"phai","co_chu":14,"bat_dau":5}"#);
+    let chan = doc_phan(&goi, "word/footer1.xml");
+    assert!(chan.contains("<w:ftr ") && chan.contains(r#"<w:jc w:val="right"/>"#) && chan.contains(r#"<w:sz w:val="28"/>"#), "{chan}");
+    assert!(!co_phan(&goi, "word/header1.xml"));
+    assert!(doc_phan(&goi, "[Content_Types].xml").contains("/word/footer1.xml"));
+    assert!(doc_phan(&goi, "word/_rels/document.xml.rels").contains(r#"Target="footer1.xml""#));
+    let doc = doc_phan(&goi, "word/document.xml");
+    assert_eq!(doc.matches(r#"<w:footerReference w:type="default" r:id="rIdFooter1"/>"#).count(), 2);
+    assert!(doc.contains(r#"w:start="5""#) && doc.contains(r#"w:start="1""#));
+}
+
+#[test]
+fn khong_danh_so_trang() {
+    let goi = dung_goi(r#"{"hien":false}"#);
+    assert!(!co_phan(&goi, "word/header1.xml") && !co_phan(&goi, "word/footer1.xml"));
+    assert!(!doc_phan(&goi, "word/document.xml").contains("Reference"));
+    assert!(!doc_phan(&goi, "word/_rels/document.xml.rels").contains("eader"));
+}
+
+#[test]
+fn so_trang_hien_trang_dau_va_chay_tiep_sang_phu_luc() {
+    let doc = |st: &str| doc_phan(&dung_goi(st), "word/document.xml");
+    assert_eq!(cac_phan(&doc(r#"{"trang_dau":true}"#)), [(false, false, false), (false, true, false)]);
+    assert_eq!(cac_phan(&doc(r#"{"phu_luc_rieng":false}"#)), [(false, false, true), (false, false, false)]);
+}
+
 #[test]
 fn cung_dau_vao_cung_ket_qua() {
     for (ten, vb) in vi_du() {

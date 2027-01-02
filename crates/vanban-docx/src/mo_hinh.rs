@@ -34,7 +34,7 @@ pub enum CanLe {
 }
 
 impl CanLe {
-    fn xml(self) -> &'static str {
+    pub(crate) fn xml(self) -> &'static str {
         match self {
             Self::DeuHaiBen => "both",
             Self::Giua => "center",

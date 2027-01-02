@@ -224,6 +224,13 @@
   #hop .goiy { font-size:12px; color:var(--mo); }
   #hop .vd { padding:6px 8px; border-bottom:1px solid #eee; font-size:13px; }
   #hop .hang { display:flex; gap:12px; } #hop .hang > div { flex:1; }
+  #hop label.tich { display:flex; gap:7px; align-items:center; font-size:13px; color:var(--chu); margin:8px 0; }
+  #hop .tat { opacity:.45; pointer-events:none; }
+  .st-to { display:flex; gap:14px; justify-content:center; background:#f3f2f1; border-radius:6px; padding:14px; margin:12px 0 8px; }
+  .st-to figure { margin:0; text-align:center; font-size:11px; color:var(--mo); }
+  .st-to .to { width:92px; height:130px; background:#fff; box-shadow:0 0 0 1px #d2d0ce; position:relative; margin-bottom:5px; }
+  .st-to .to::before { content:""; position:absolute; inset:20px 12px 20px 17px; background:repeating-linear-gradient(#e1dfdd 0 2px, transparent 2px 7px); }
+  .st-to .to b { position:absolute; left:17px; right:12px; font:bold 12px "Times New Roman",serif; color:var(--xanh); }
   #timthay { position:fixed; top:150px; right:24px; z-index:15; background:#fff; border:1px solid var(--vien); border-radius:6px; box-shadow:0 6px 20px rgba(0,0,0,.18); padding:10px 12px; width:320px; display:none; }
   #timthay input { width:100%; border:1px solid #c8c6c4; border-radius:3px; padding:4px 6px; margin:3px 0 6px; }
   #timthay .hang { display:flex; gap:6px; justify-content:flex-end; }
@@ -292,6 +299,7 @@
   <div class="bang-rb" data-rb="chen">
     <div class="nhom"><div class="than"><button class="rb" onclick="chenBang()"><i data-ic="table" data-s="26"></i><span>Bảng</span></button></div><div class="ten">Bảng</div></div>
     <div class="nhom"><div class="than"><button class="rb" onclick="themPhuLuc()" title="Thêm một phụ lục sau phần chữ ký"><i data-ic="phuluc" data-s="26"></i><span>Phụ lục</span></button></div><div class="ten">Phụ lục</div></div>
+    <div class="nhom"><div class="than"><button class="rb" id="btnSoTrang" onclick="moSoTrang()" title="Vị trí, số bắt đầu, ẩn hiện số trang"><i data-ic="sotrang" data-s="26"></i><span>Số trang</span></button></div><div class="ten">Đánh số trang</div></div>
     <div class="nhom"><div class="than"><div class="cot">
       <button class="rs" onclick="themDoan('doan')"><i data-ic="para"></i>Đoạn văn</button>
       <button class="rs" onclick="themDoan('muc2')"><i data-ic="heading"></i>Mục (1., 2.)</button>
@@ -500,6 +508,7 @@ const IC = {
   zoom:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3M11 8v6M8 11h6", fit:"M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6",
   file:"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6",
   phuluc:"M8 3h9l4 4v10H8zM17 3v4h4M8 7H4v14h12v-4M11 11h7M11 14h7", ngang:"M2 6h20v12H2zM6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3",
+  sotrang:"M6 2h12v20H6zM9 12h6M9 15h6M9 18h4M11 6.5l1.2-1V9",
   compare:"M8 4h8v16H8zM4 8h4M16 8h4M4 16h4M16 16h4",
   gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"};
 const ic = (n, s=16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]||""}"/></svg>`;
@@ -907,19 +916,79 @@ function demTu() {
   const n = [...document.querySelectorAll("#trang .nd")].reduce((t, nd) => t + (nd.innerText.match(/\S+/g) || []).length, 0);
   g("stTu").textContent = n.toLocaleString("vi-VN") + " từ (nội dung)";
 }
+// ---- đánh số trang (cau_hinh.so_trang; mặc định theo NĐ 30, trùng SoTrang bên Rust) ----
+const ST_MAC_DINH = {hien:true, vi_tri:"tren", can_le:"giua", co_chu:13, bat_dau:1, trang_dau:false, phu_luc_rieng:true};
+const soTrang = () => ({...ST_MAC_DINH, ...((S.cau_hinh||{}).so_trang||{})});
+function datSoTrang(st) {  // chỉ lưu những điểm khác mặc định
+  const khac = Object.fromEntries(Object.entries(st).filter(([k, v]) => v !== ST_MAC_DINH[k]));
+  const ch = {...(S.cau_hinh||{})};
+  if (Object.keys(khac).length) ch.so_trang = khac; else delete ch.so_trang;
+  if (Object.keys(ch).length) S.cau_hinh = ch; else delete S.cau_hinh;
+}
+function moSoTrang() {
+  const st = soTrang(), chon = (id, ds, v) => `<select id="${id}">${ds.map(([k, t]) => `<option value="${k}"${String(k)===String(v)?" selected":""}>${t}</option>`).join("")}</select>`;
+  const tich = (id, chu, v) => `<label class="tich"><input type="checkbox" id="${id}"${v?" checked":""}>${chu}</label>`;
+  const co = [...new Set([13, 14, st.co_chu])].sort((a, b) => a - b);
+  moHop(`<h2>Đánh số trang</h2>
+    ${tich("st_hien", "In số trang", st.hien)}
+    <div id="st_than">
+      <div class="hang">
+        <div><label for="st_vt">Vị trí</label>${chon("st_vt", [["tren","Đầu trang (lề trên)"],["duoi","Chân trang (lề dưới)"]], st.vi_tri)}</div>
+        <div><label for="st_can">Căn</label>${chon("st_can", [["trai","Trái"],["giua","Giữa"],["phai","Phải"]], st.can_le)}</div>
+        <div><label for="st_co">Cỡ chữ</label>${chon("st_co", co.map(x => [x, String(x).replace(".", ",")]), st.co_chu)}</div>
+        <div><label for="st_bd">Bắt đầu từ số</label><input type="number" id="st_bd" min="1" max="9999" value="${+st.bat_dau}" style="width:100%;border:1px solid #c8c6c4;border-radius:4px;padding:6px 8px"></div>
+      </div>
+      ${tich("st_td", "Hiện số ở cả trang đầu", st.trang_dau)}
+      ${tich("st_pl", "Mỗi phụ lục đánh số lại từ 1", st.phu_luc_rieng)}
+    </div>
+    <div class="st-to" id="st_xem"></div>
+    <div class="goiy" id="st_nhac" role="status"></div>
+    <div style="margin-top:12px;display:flex;gap:8px"><button class="nut" id="st_md" onclick="soTrangMacDinh()">Đặt lại theo NĐ 30</button><span style="flex:1"></span>
+      <button class="nut" onclick="dongHop()">Hủy</button><button class="nut chinh" id="st_ok" onclick="luuSoTrang()">Áp dụng</button></div>`);
+  g("hop").querySelectorAll("select, input").forEach(e => e.oninput = xemSoTrang);
+  xemSoTrang();
+}
+function docSoTrang() {
+  const n = parseInt(g("st_bd").value, 10);
+  return {hien:g("st_hien").checked, vi_tri:g("st_vt").value, can_le:g("st_can").value, co_chu:+g("st_co").value,
+          bat_dau:n >= 1 && n <= 9999 ? n : NaN, trang_dau:g("st_td").checked, phu_luc_rieng:g("st_pl").checked};
+}
+function xemSoTrang() {
+  const st = docSoTrang(), sai = Number.isNaN(st.bat_dau), bd = sai ? 1 : st.bat_dau;
+  const can = {trai:"left", giua:"center", phai:"right"}[st.can_le];
+  const to = (ten, so) => `<figure><div class="to">${st.hien && so !== null ? `<b style="text-align:${can};${st.vi_tri==="tren"?"top":"bottom"}:3px">${so}</b>` : ""}</div>${ten}</figure>`;
+  const plDau = st.phu_luc_rieng ? (st.trang_dau ? 1 : null) : bd + 2;
+  g("st_xem").innerHTML = to("Trang đầu", st.trang_dau ? bd : null) + to("Trang sau", bd + 1) + to("Phụ lục, trang đầu", plDau) + to("Phụ lục, trang sau", st.phu_luc_rieng ? 2 : bd + 3);
+  g("st_than").classList.toggle("tat", !st.hien); g("st_than").inert = !st.hien;
+  const khac = !st.hien ? ["văn bản từ hai trang trở lên phải đánh số"] : [
+    st.vi_tri !== "tren" && "số trang đặt trong lề trên", st.can_le !== "giua" && "canh giữa", (st.co_chu < 13 || st.co_chu > 14) && "cỡ 13-14",
+    bd !== 1 && "đánh từ số 1", st.trang_dau && "không hiện ở trang đầu", !st.phu_luc_rieng && "phụ lục đánh số riêng"].filter(Boolean);
+  g("st_nhac").innerHTML = sai && st.hien ? `<span class="stloi">Số bắt đầu phải từ 1 đến 9999.</span>` : khac.length ? `⚠ Chưa đúng NĐ 30. Quy định: ${khac.join("; ")}.` : "✓ Đúng NĐ 30.";
+  g("st_ok").disabled = sai && st.hien;
+}
+function soTrangMacDinh() {
+  const m = ST_MAC_DINH; g("st_hien").checked = m.hien; g("st_vt").value = m.vi_tri; g("st_can").value = m.can_le; g("st_co").value = m.co_chu;
+  g("st_bd").value = m.bat_dau; g("st_td").checked = m.trang_dau; g("st_pl").checked = m.phu_luc_rieng; xemSoTrang();
+}
+function luuSoTrang() {
+  const st = docSoTrang(); if (Number.isNaN(st.bat_dau)) st.bat_dau = 1;
+  datSoTrang(st); dongHop(); daSua(); veNgatTrang();
+  if (cheDoXem === "word") cheDo("word"); else bao(st.hien ? "Đã đặt cách đánh số trang — xem ở “Bản Word thật”" : "Đã tắt số trang");
+}
 function veNgatTrang() {
   const pg = g("giay"); if (!pg) return;
   document.querySelectorAll("#trang .ngatrang").forEach(x=>x.remove());
-  const cm = 96 / 2.54; let n = 0;
-  document.querySelectorAll("#trang .giay").forEach(to => {  // phụ lục đánh số trang riêng
+  const cm = 96 / 2.54, st = soTrang(); let n = 0;
+  document.querySelectorAll("#trang .giay").forEach(to => {
+    const dau = to.id !== "giay" && st.phu_luc_rieng ? 1 : st.bat_dau + n;  // số của trang đầu tờ này
     const cao = to.classList.contains("pl-ngang") ? 17 : 25.7; let k = 1;
     while ((2 + cao*k) * cm < to.offsetHeight - 2*cm - 4) {  // trừ 4px: làm tròn không được tính thành một trang
       const d = document.createElement("div"); d.className = "ngatrang"; d.style.top = ((2 + cao*k) * cm) + "px";
-      d.innerHTML = `<span>Trang ${k+1} ▸</span>`; to.appendChild(d); k++;
+      d.innerHTML = `<span>Trang ${dau+k} ▸</span>`; to.appendChild(d); k++;
     }
     n += k;
+    if (!to.classList.contains("pl-ngang")) to.querySelectorAll(".bangw.ngang").forEach(b => n += b.nextElementSibling ? 2 : 1);
   });
-  document.querySelectorAll("#trang .giay:not(.pl-ngang) .bangw.ngang").forEach(b => n += b.nextElementSibling ? 2 : 1);
   g("stTrang").textContent = `≈ ${n} trang`;
   g("stTrang").title = "Ước lượng. Chế độ “Bản Word” cho số trang chính xác.";
 }

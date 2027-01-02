@@ -6,7 +6,9 @@ use std::io::{Cursor, Write};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
-use crate::mo_hinh::{ghi_bang, ghi_doan, thoat, twips_cm, PhanTrang, PhanTu, Than, PHONG};
+use vanban_core::{CanSoTrang, SoTrang, ViTriSoTrang};
+
+use crate::mo_hinh::{ghi_bang, ghi_doan, thoat, twips_cm, CanLe, PhanTrang, PhanTu, Than, PHONG};
 use crate::LoiDocx;
 
 const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -25,16 +27,37 @@ pub struct Trang {
     pub chan_trang: f64,
     /// Cỡ chữ của kiểu Normal.
     pub co_chu: f64,
-    /// Cỡ chữ số trang.
-    pub co_so_trang: f64,
+    pub so_trang: SoTrang,
     pub tieu_de: String,
 }
 
+/// Tên thẻ của phần chứa số trang: (phần tử gốc, loại quan hệ và tên file).
+fn phan_so_trang(st: &SoTrang) -> (&'static str, &'static str) {
+    match st.vi_tri {
+        ViTriSoTrang::Tren => ("hdr", "header"),
+        ViTriSoTrang::Duoi => ("ftr", "footer"),
+    }
+}
+
 fn ghi_phan(x: &mut String, p: PhanTrang, trang: &Trang) {
+    let st = &trang.so_trang;
+    let tham_chieu = if st.hien {
+        let (_, loai) = phan_so_trang(st);
+        format!(r#"<w:{loai}Reference w:type="default" r:id="{}"/>"#, id_so_trang(loai))
+    } else {
+        String::new()
+    };
+    // Phụ lục đánh số chạy tiếp thì trang đầu phụ lục là một trang bình thường
+    let mo_dau = p.trang_dau && (!p.phu_luc || st.phu_luc_rieng);
+    let dem_tu = match (mo_dau, p.phu_luc) {
+        (true, true) => Some(1),
+        (true, false) if st.bat_dau != 1 => Some(st.bat_dau),
+        _ => None,
+    };
     let (rong, cao, huong) = if p.ngang { (29.7, 21.0, r#" w:orient="landscape""#) } else { (21.0, 29.7, "") };
     let _ = write!(
         x,
-        r#"<w:sectPr><w:headerReference w:type="default" r:id="rIdHeader1"/><w:pgSz w:w="{}" w:h="{}"{huong}/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="0"/>{}<w:cols w:space="720"/>{}<w:docGrid w:linePitch="360"/></w:sectPr>"#,
+        r#"<w:sectPr>{tham_chieu}<w:pgSz w:w="{}" w:h="{}"{huong}/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="0"/>{}<w:cols w:space="720"/>{}<w:docGrid w:linePitch="360"/></w:sectPr>"#,
         twips_cm(rong),
         twips_cm(cao),
         twips_cm(trang.le_tren),
@@ -43,8 +66,8 @@ fn ghi_phan(x: &mut String, p: PhanTrang, trang: &Trang) {
         twips_cm(trang.le_trai),
         twips_cm(trang.dau_trang),
         twips_cm(trang.chan_trang),
-        if p.phu_luc && p.trang_dau { r#"<w:pgNumType w:start="1"/>"# } else { "" },
-        if p.trang_dau { "<w:titlePg/>" } else { "" },
+        dem_tu.map(|n| format!(r#"<w:pgNumType w:start="{n}"/>"#)).unwrap_or_default(),
+        if mo_dau && !st.trang_dau { "<w:titlePg/>" } else { "" },
     );
 }
 
@@ -67,11 +90,22 @@ fn document_xml(than: &Than, trang: &Trang) -> String {
     x
 }
 
-/// Đầu trang: số trang ở giữa; trang 1 không đánh số (titlePg, không có đầu trang riêng).
-fn header_xml(co: f64) -> String {
-    let sz = (co * 2.0).round() as i64;
+fn id_so_trang(loai: &str) -> &'static str {
+    if loai == "header" { "rIdHeader1" } else { "rIdFooter1" }
+}
+
+/// Đầu trang hoặc chân trang chỉ có số trang; trang 1 không đánh số (titlePg, không có phần riêng cho trang đầu).
+fn so_trang_xml(st: &SoTrang) -> String {
+    let sz = (st.co_chu * 2.0).round() as i64;
+    let (the, _) = phan_so_trang(st);
+    let can = match st.can_le {
+        CanSoTrang::Trai => CanLe::Trai,
+        CanSoTrang::Giua => CanLe::Giua,
+        CanSoTrang::Phai => CanLe::Phai,
+    }
+    .xml();
     format!(
-        r#"{DAU_XML}<w:hdr xmlns:w="{W}" xmlns:r="{R}"><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="{PHONG}" w:hAnsi="{PHONG}" w:eastAsia="{PHONG}" w:cs="{PHONG}"/><w:sz w:val="{sz}"/></w:rPr><w:fldChar w:fldCharType="begin"/><w:instrText xml:space="preserve"> PAGE </w:instrText><w:fldChar w:fldCharType="end"/></w:r></w:p></w:hdr>"#
+        r#"{DAU_XML}<w:{the} xmlns:w="{W}" xmlns:r="{R}"><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="{can}"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="{PHONG}" w:hAnsi="{PHONG}" w:eastAsia="{PHONG}" w:cs="{PHONG}"/><w:sz w:val="{sz}"/></w:rPr><w:fldChar w:fldCharType="begin"/><w:instrText xml:space="preserve"> PAGE </w:instrText><w:fldChar w:fldCharType="end"/></w:r></w:p></w:{the}>"#
     )
 }
 
@@ -95,28 +129,42 @@ fn core_xml(tieu_de: &str) -> String {
     )
 }
 
-const CONTENT_TYPES: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>"#;
+const CONTENT_TYPES: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>{SO_TRANG}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>"#;
 
 const RELS: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>"#;
 
-const DOC_RELS: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdHeader1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/></Relationships>"#;
+const DOC_RELS: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>{SO_TRANG}</Relationships>"#;
 
 /// Ghép các phần thành file .docx (byte).
 pub fn dong_goi(than: &Than, trang: &Trang) -> Result<Vec<u8>, LoiDocx> {
+    let (_, loai) = phan_so_trang(&trang.so_trang);
+    let (mut khai_bao, mut quan_he) = (String::new(), String::new());
+    if trang.so_trang.hien {
+        khai_bao = format!(r#"<Override PartName="/word/{loai}1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.{loai}+xml"/>"#);
+        quan_he = format!(
+            r#"<Relationship Id="{}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/{loai}" Target="{loai}1.xml"/>"#,
+            id_so_trang(loai)
+        );
+    }
     let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
     // Thời gian cố định để cùng đầu vào cho ra cùng file.
     let tuy_chon = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
-    let cac_phan: [(&str, String); 7] = [
-        ("[Content_Types].xml", CONTENT_TYPES.to_string()),
+    let mut cac_phan: Vec<(String, String)> = [
+        ("[Content_Types].xml", CONTENT_TYPES.replace("{SO_TRANG}", &khai_bao)),
         ("_rels/.rels", RELS.to_string()),
         ("docProps/core.xml", core_xml(&trang.tieu_de)),
-        ("word/_rels/document.xml.rels", DOC_RELS.to_string()),
+        ("word/_rels/document.xml.rels", DOC_RELS.replace("{SO_TRANG}", &quan_he)),
         ("word/document.xml", document_xml(than, trang)),
         ("word/styles.xml", styles_xml(trang.co_chu)),
         ("word/settings.xml", settings_xml()),
-    ];
-    for (ten, noi_dung) in cac_phan.iter().chain(std::iter::once(&("word/header1.xml", header_xml(trang.co_so_trang)))) {
-        zip.start_file(*ten, tuy_chon)?;
+    ]
+    .map(|(ten, noi_dung)| (ten.to_string(), noi_dung))
+    .into();
+    if trang.so_trang.hien {
+        cac_phan.push((format!("word/{loai}1.xml"), so_trang_xml(&trang.so_trang)));
+    }
+    for (ten, noi_dung) in &cac_phan {
+        zip.start_file(ten.as_str(), tuy_chon)?;
         zip.write_all(noi_dung.as_bytes()).map_err(LoiDocx::Ghi)?;
     }
     Ok(zip.finish()?.into_inner())
