@@ -42,6 +42,18 @@ pub struct DoanVan {
     pub kieu: Option<String>,
 }
 
+/// Một phần (section) của tài liệu: khổ giấy, lề (cm) và số trang bắt đầu.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PhanTaiLieu {
+    pub rong_cm: f64,
+    pub cao_cm: f64,
+    pub le_tren: f64,
+    pub le_duoi: f64,
+    pub le_trai: f64,
+    pub le_phai: f64,
+    pub so_trang_bat_dau: Option<u32>,
+}
+
 /// Tài liệu Word đã đọc đủ để rà thể thức và lập chỉ mục kho mẫu.
 #[derive(Debug, Clone)]
 pub struct TaiLieu {
@@ -51,6 +63,8 @@ pub struct TaiLieu {
     pub le_duoi: f64,
     pub le_trai: f64,
     pub le_phai: f64,
+    /// Mọi phần theo thứ tự; các trường khổ giấy, lề ở trên là của phần đầu.
+    pub cac_phan: Vec<PhanTaiLieu>,
     pub trang_dau_rieng: bool,
     pub dau_trang_co_so: bool,
     pub phong_normal: Option<String>,
@@ -254,16 +268,27 @@ fn header_co_page(xml: &str) -> Result<bool, LoiKiemTra> {
     Ok(ds.iter().any(|n| n.chu.contains("PAGE") || chu_trong(n).contains("PAGE")))
 }
 
-fn tim_sectpr(body: &Nut) -> Option<&Nut> {
-    if let Some(s) = body.con_dau("sectPr") {
-        return Some(s);
+/// `sectPr` của từng phần theo thứ tự: các phần giữa nằm trong đoạn cuối của phần, phần cuối nằm ở `body`.
+fn tim_sectpr(body: &Nut) -> Vec<&Nut> {
+    let giua = body.cac_con("p").filter_map(|p| p.con_dau("pPr")?.con_dau("sectPr"));
+    let ds: Vec<_> = giua.chain(body.con_dau("sectPr")).collect();
+    if ds.is_empty() { body.tim_sau("sectPr").into_iter().collect() } else { ds }
+}
+
+fn doc_phan_trang(sect: Option<&Nut>) -> PhanTaiLieu {
+    let pg_sz = sect.and_then(|s| s.con_dau("pgSz"));
+    let pg_mar = sect.and_then(|s| s.con_dau("pgMar"));
+    let kho = |ten: &str, md: f64| lam_tron(twips_sang_cm(doc_so(pg_sz.and_then(|p| p.thuoc_tinh(ten))).unwrap_or(md)), 1);
+    let le = |ten: &str| lam_tron(twips_sang_cm(doc_so(pg_mar.and_then(|p| p.thuoc_tinh(ten))).unwrap_or(0.0)), 2);
+    PhanTaiLieu {
+        rong_cm: kho("w", 11906.0),
+        cao_cm: kho("h", 16838.0),
+        le_tren: le("top"),
+        le_duoi: le("bottom"),
+        le_trai: le("left"),
+        le_phai: le("right"),
+        so_trang_bat_dau: sect.and_then(|s| s.con_dau("pgNumType")).and_then(|p| p.thuoc_tinh("start")).and_then(|x| x.parse().ok()),
     }
-    for p in body.cac_con("p") {
-        if let Some(s) = p.con_dau("pPr").and_then(|pr| pr.con_dau("sectPr")) {
-            return Some(s);
-        }
-    }
-    body.tim_sau("sectPr")
 }
 
 /// Đọc file .docx từ đĩa.
@@ -293,10 +318,11 @@ pub fn doc_file(duong_dan: &Path) -> Result<TaiLieu, LoiKiemTra> {
     }
 
     let sect = tim_sectpr(body);
-    let pg_sz = sect.and_then(|s| s.con_dau("pgSz"));
-    let pg_mar = sect.and_then(|s| s.con_dau("pgMar"));
-    let rong = doc_so(pg_sz.and_then(|p| p.thuoc_tinh("w"))).unwrap_or(11906.0);
-    let cao = doc_so(pg_sz.and_then(|p| p.thuoc_tinh("h"))).unwrap_or(16838.0);
+    let mut cac_phan: Vec<_> = sect.iter().map(|s| doc_phan_trang(Some(s))).collect();
+    if cac_phan.is_empty() {
+        cac_phan.push(doc_phan_trang(None));
+    }
+    let dau = cac_phan[0].clone();
     let kieu = match styles.as_deref() {
         Some(x) => doc_styles(x)?,
         None => KieuTaiLieu { phong_normal: None, co_normal: None, kieu_doan: Vec::new() },
@@ -307,13 +333,14 @@ pub fn doc_file(duong_dan: &Path) -> Result<TaiLieu, LoiKiemTra> {
     };
 
     Ok(TaiLieu {
-        rong_cm: lam_tron(twips_sang_cm(rong), 1),
-        cao_cm: lam_tron(twips_sang_cm(cao), 1),
-        le_tren: lam_tron(twips_sang_cm(doc_so(pg_mar.and_then(|p| p.thuoc_tinh("top"))).unwrap_or(0.0)), 2),
-        le_duoi: lam_tron(twips_sang_cm(doc_so(pg_mar.and_then(|p| p.thuoc_tinh("bottom"))).unwrap_or(0.0)), 2),
-        le_trai: lam_tron(twips_sang_cm(doc_so(pg_mar.and_then(|p| p.thuoc_tinh("left"))).unwrap_or(0.0)), 2),
-        le_phai: lam_tron(twips_sang_cm(doc_so(pg_mar.and_then(|p| p.thuoc_tinh("right"))).unwrap_or(0.0)), 2),
-        trang_dau_rieng: sect.and_then(|s| s.con_dau("titlePg")).is_some(),
+        rong_cm: dau.rong_cm,
+        cao_cm: dau.cao_cm,
+        le_tren: dau.le_tren,
+        le_duoi: dau.le_duoi,
+        le_trai: dau.le_trai,
+        le_phai: dau.le_phai,
+        cac_phan,
+        trang_dau_rieng: sect.first().and_then(|s| s.con_dau("titlePg")).is_some(),
         dau_trang_co_so,
         phong_normal: kieu.phong_normal,
         co_normal: kieu.co_normal,

@@ -129,14 +129,14 @@
   .kg.nhieu .ed > *::before, .noinhan .ed > *::before { content:"- "; }
   .canc > * , .canc { text-align:justify; }
   .canc > * { text-indent:1.27cm; margin-top:6pt; }
-  #nd { outline:none; min-height:3cm; display:flow-root; }  /* không gộp lề: khoảng cách cộng dồn như Word */
-  #nd > p, #nd > div:not(.bangw) { text-align:justify; text-indent:1.27cm; margin-top:6pt; min-height:1.17em; }
-  #nd .k-muc1 { font-weight:bold; } #nd .k-muc2 { font-weight:bold; } #nd .k-muc3 { font-weight:bold; font-style:italic; }
-  #nd .k-giua_dam { font-weight:bold; text-align:center; text-indent:0; }
-  #nd .k-giua_nghieng { font-style:italic; text-align:center; text-indent:0; }
-  #nd .k-ket_luan { font-weight:bold; text-decoration:underline; }
-  #nd .nhay { animation:nhay 1.6s; }
-  #nd .dangsua { background:#f3edff; box-shadow:-4px 0 0 var(--ai); }
+  .nd { outline:none; min-height:3cm; display:flow-root; }  /* không gộp lề: khoảng cách cộng dồn như Word */
+  .nd > p, .nd > div:not(.bangw) { text-align:justify; text-indent:1.27cm; margin-top:6pt; min-height:1.17em; }
+  .nd .k-muc1 { font-weight:bold; } .nd .k-muc2 { font-weight:bold; } .nd .k-muc3 { font-weight:bold; font-style:italic; }
+  .nd .k-giua_dam { font-weight:bold; text-align:center; text-indent:0; }
+  .nd .k-giua_nghieng { font-style:italic; text-align:center; text-indent:0; }
+  .nd .k-ket_luan { font-weight:bold; text-decoration:underline; }
+  .nd .nhay { animation:nhay 1.6s; }
+  .nd .dangsua { background:#f3edff; box-shadow:-4px 0 0 var(--ai); }
   @keyframes nhay { 0%,60% { background:#fff4ce; } 100% { background:transparent; } }
   .bangw { margin:6pt 0; }
   .bangw .bang-td { text-align:center; font-weight:bold; text-indent:0; }
@@ -144,6 +144,18 @@
   .bangw td { border:1px solid #000; padding:2pt 4pt; vertical-align:top; outline:none; }
   .bangw td:focus { background:#f4f8fd; }
   .bangw tr:first-child td { font-weight:bold; text-align:center; }
+  .bangw.ngang { outline:1px dashed #a6c8ee; outline-offset:5px; }
+  .bangw.ngang::before { content:"⟷ Bảng này in trên trang giấy ngang riêng"; display:block; font:11px "Segoe UI",sans-serif; color:var(--xanh); margin-bottom:3px; }
+  /* phụ lục: mỗi phụ lục một tờ giấy dưới văn bản chính */
+  .pl-thanh { width:21cm; margin:22px auto 6px; display:flex; align-items:center; gap:4px; font:12px "Segoe UI",sans-serif; color:var(--mo); }
+  .pl-thanh b { color:var(--chu); margin-right:auto; }
+  .pl-thanh .rs { background:#fff; border-color:#d2d0ce; }
+  .pl-thanh .rs.on { background:var(--chon); }
+  .giay.pl-ngang { width:29.7cm; min-height:21cm; }
+  .pl-thanh.pl-ngang { width:29.7cm; }
+  .giay { margin-left:auto; margin-right:auto; }
+  #thuoc { width:21cm; margin-left:auto; margin-right:auto; }
+  #khung.rongngang { width:29.7cm; }
   .ky { display:grid; grid-template-columns:1fr 1fr; margin-top:12pt; column-gap:.4cm; }
   .noinhan { font-size:11pt; line-height:1.15; } .noinhan .tieu { font-size:12pt; font-weight:bold; font-style:italic; }
   .kyten { text-align:center; }
@@ -279,6 +291,7 @@
   <!-- CHÈN -->
   <div class="bang-rb" data-rb="chen">
     <div class="nhom"><div class="than"><button class="rb" onclick="chenBang()"><i data-ic="table" data-s="26"></i><span>Bảng</span></button></div><div class="ten">Bảng</div></div>
+    <div class="nhom"><div class="than"><button class="rb" onclick="themPhuLuc()" title="Thêm một phụ lục sau phần chữ ký"><i data-ic="phuluc" data-s="26"></i><span>Phụ lục</span></button></div><div class="ten">Phụ lục</div></div>
     <div class="nhom"><div class="than"><div class="cot">
       <button class="rs" onclick="themDoan('doan')"><i data-ic="para"></i>Đoạn văn</button>
       <button class="rs" onclick="themDoan('muc2')"><i data-ic="heading"></i>Mục (1., 2.)</button>
@@ -374,7 +387,8 @@
       <button class="rs" onclick="bangOp('xoaBang')"><i data-ic="trash"></i>Xóa bảng</button></div></div><div class="ten">Xóa</div></div>
     <div class="nhom" style="border:none"><div class="than"><div class="cot">
       <button class="rs" onclick="bangOp('doRong')"><i data-ic="ruler"></i>Độ rộng cột (cm)…</button>
-      <button class="rs" onclick="bangOp('tieuDe')"><i data-ic="heading"></i>Tiêu đề bảng…</button></div></div><div class="ten">Bố cục</div></div>
+      <button class="rs" onclick="bangOp('tieuDe')"><i data-ic="heading"></i>Tiêu đề bảng…</button>
+      <button class="rs" id="btnBangNgang" onclick="bangOp('ngang')" title="Bảng nhiều cột: in trên trang giấy nằm ngang"><i data-ic="ngang"></i>Trang ngang</button></div></div><div class="ten">Bố cục</div></div>
   </div>
 </div>
 </div>
@@ -485,6 +499,7 @@ const IC = {
   ruler:"M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4", pagebreak:"M4 3v5h16V3M4 21v-5h16v5M2 12h3M9 12h6M19 12h3",
   zoom:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3M11 8v6M8 11h6", fit:"M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6",
   file:"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6",
+  phuluc:"M8 3h9l4 4v10H8zM17 3v4h4M8 7H4v14h12v-4M11 11h7M11 14h7", ngang:"M2 6h20v12H2zM6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3",
   compare:"M8 4h8v16H8zM4 8h4M16 8h4M4 16h4M16 16h4",
   gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"};
 const ic = (n, s=16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]||""}"/></svg>`;
@@ -521,18 +536,59 @@ function soKyHieu(s, tl) {
   const skh = s.so_ky_hieu || (tl ? `${tl[1]}-${vt}` : vt + (s.don_vi_soan ? "-" + s.don_vi_soan : ""));
   return s.so ? `Số: ${esc(s.so)}/${esc(skh)}` : `Số: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; /${esc(skh)}`;
 }
+// bảng trang ngang vẽ thu vừa tờ dọc trên màn hình nên tính theo phần trăm
+const rongCot = (w, j, ngang) => !w[j] ? "" : ngang ? (w[j] * 100 / w.reduce((a,b)=>a+(b||0), 0)).toFixed(2) + "%" : w[j] + "cm";
 function khoiHtml(x, isQD) {
   if (typeof x === "object" && x && x.bang) {
-    const w = x.do_rong || [];
-    return `<div class="bangw" contenteditable="false" data-do-rong="${esc(w.join(","))}" data-tieu-de="${esc(x.tieu_de||"")}">` +
+    const w = x.do_rong || [], {bang:_b, do_rong:_w, tieu_de:_t, ...them} = x;  // giữ lại cỡ chữ, hàng tiêu đề, trang ngang
+    return `<div class="bangw${x.ngang?" ngang":""}" contenteditable="false" data-them="${esc(JSON.stringify(them))}" data-do-rong="${esc(w.join(","))}" data-tieu-de="${esc(x.tieu_de||"")}">` +
       (x.tieu_de ? `<p class="bang-td">${esc(x.tieu_de)}</p>` : "") +
-      `<table>${x.bang.map((r,i)=>`<tr>${r.map((c,j)=>`<td contenteditable="true" spellcheck="false"${i===0&&w[j]?` style="width:${w[j]}cm"`:""}>${rich(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+      `<table>${x.bang.map((r,i)=>`<tr>${r.map((c,j)=>`<td contenteditable="true" spellcheck="false"${i===0&&w[j]?` style="width:${rongCot(w, j, x.ngang)}"`:""}>${rich(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
   }
   let s = String(x), k = "doan";
   for (const [kk,p] of Object.entries(PREFIX).sort((a,b)=>b[1].length-a[1].length)) if (s.startsWith(p)) { k = kk; s = s.slice(p.length); break; }
   let h = rich(s);
   if (isQD && k === "doan") h = h.replace(/^(Điều \d+\.)/, "<b>$1</b>");
   return `<p class="k-${k}">${h || "<br>"}</p>`;
+}
+// ---- phụ lục (đặt sau phần chữ ký, mỗi phụ lục một tờ riêng) ----
+const soLaMa = n => [[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]].reduce((s,[v,c]) => { while (n >= v) { s += c; n -= v; } return s; }, "");
+const nhanPhuLuc = (i, tong) => tong > 1 ? "Phụ lục " + soLaMa(i+1) : "Phụ lục";
+function kemTheo(s) {  // giống the_thuc::kem_theo bên Rust
+  const tl = TEN_LOAI[s.loai], isKL = s.loai === "ket_luan_giam_dinh", ten = s.ten_loai || LOAI[s.loai] || "Công văn";
+  const gon = h => h.replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
+  const so = gon(soKyHieu(s, tl)).replace(/^Số:\s*/, "").replace(/^\//, "…/");
+  const ngay = gon(ngayThang(s)).slice((s.dia_danh || CH.dia_danh).length).replace(/^[, ]+/, "").replace("ngày tháng","ngày … tháng").replace("tháng năm","tháng … năm");
+  return `(Kèm theo ${esc(ten)}${isKL ? "" : " số " + so} ${ngay}${CH.ten_day_du ? " của " + esc(CH.ten_day_du) : ""})`;
+}
+function phuLucHtml(p, i, tong, s) {
+  const ng = p.ngang ? " pl-ngang" : "", nut = (ham, ic, chu, tat) => `<button class="rs" onclick="${ham}"${tat?" disabled":""}><i data-ic="${ic}"></i>${chu}</button>`;
+  return `<div class="pl-thanh${ng}"><b>${nhanPhuLuc(i, tong)}</b>` +
+      `<button class="rs${p.ngang?" on":""}" onclick="phuLucOp(${i},'ngang')"><i data-ic="ngang"></i>Trang ngang</button>` +
+      nut(`phuLucOp(${i},'len')`, "up", "Đưa lên", i === 0) + nut(`phuLucOp(${i},'xuong')`, "down", "Đưa xuống", i === tong-1) + nut(`phuLucOp(${i},'xoa')`, "trash", "Xóa phụ lục") + `</div>
+    <div class="giay phuluc${ng}" data-i="${i}"><p class="giua dam">${nhanPhuLuc(i, tong)}</p>` +
+      ed("ten_phu_luc", dsDong((p.ten||"").split("\n")), "giua dam hoa", "TÊN PHỤ LỤC") +
+      `<p class="giua nghieng lk" style="margin-bottom:12pt" onclick="phuLucOp(${i},'kem')" title="Tự ghi theo số, ngày ở tab Thể thức; bấm để ghi khác">${p.kem_theo ? esc(p.kem_theo) : kemTheo(s)}</p>
+      <div class="nd" contenteditable="true" spellcheck="false">${(p.noi_dung && p.noi_dung.length ? p.noi_dung : [""]).map(x => khoiHtml(x, s.loai === "quyet_dinh")).join("")}</div></div>`;
+}
+function themPhuLuc() {
+  dongBo(); S.phu_luc = [...(S.phu_luc||[]), {ten:"", noi_dung:[], ngang:false}];
+  veTrang(); daSua();
+  const ds = document.querySelectorAll(".phuluc"), el = ds[ds.length-1].querySelector(".ed");
+  ds[ds.length-1].scrollIntoView({block:"start"}); el.focus(); dat_con_tro(el);
+  bao("Đã thêm phụ lục — nhớ dẫn tới phụ lục trong nội dung văn bản");
+}
+function phuLucOp(i, op) {
+  dongBo(); const ds = S.phu_luc, p = ds[i];
+  if (op === "ngang") p.ngang = !p.ngang;
+  else if (op === "len" || op === "xuong") { const j = i + (op === "len" ? -1 : 1); [ds[i], ds[j]] = [ds[j], ds[i]]; }
+  else if (op === "xoa") { if (!confirm(`Xóa ${nhanPhuLuc(i, ds.length)}${p.ten ? " – " + p.ten.replace(/\n/g," ") : ""}?`)) return; ds.splice(i, 1); if (!ds.length) delete S.phu_luc; }
+  else if (op === "kem") {
+    const tam = document.createElement("div"); tam.innerHTML = kemTheo(S);
+    const v = prompt("Dòng chỉ dẫn dưới tên phụ lục (để trống để máy tự ghi):", p.kem_theo || tam.textContent); if (v === null) return;
+    if (v.trim() && v.trim() !== tam.textContent) p.kem_theo = v.trim(); else delete p.kem_theo;
+  }
+  veTrang(); daSua();
 }
 function veTrang() {
   const s = S, isQD = s.loai === "quyet_dinh", isKL = s.loai === "ket_luan_giam_dinh", tl = TEN_LOAI[s.loai];
@@ -564,7 +620,7 @@ function veTrang() {
     }
   }
   const nd = (s.noi_dung && s.noi_dung.length ? s.noi_dung : [""]).map(x=>khoiHtml(x, isQD)).join("");
-  h += `<div id="nd" contenteditable="true" spellcheck="false">${nd}</div>`;
+  h += `<div id="nd" class="nd" contenteditable="true" spellcheck="false">${nd}</div>`;
   if (isKL) {
     h += `<p class="giua dam" style="margin-top:10pt">CHỮ KÝ CÁC THÀNH VIÊN GIÁM ĐỊNH TẬP THỂ</p><p class="giua nghieng">(Ký và ghi rõ họ, tên)</p>`;
     h += ed("thanh_vien", dsDong(s.thanh_vien||CH.thanh_vien_giam_dinh), "tv", "Họ tên các thành viên (mỗi dòng một người)");
@@ -576,9 +632,13 @@ function veTrang() {
       <div class="kyten">${kyKhoi(ky)}</div></div>`;
   }
   h += `</div>`;
+  const pl = s.phu_luc || [];
+  h += pl.map((p, i) => phuLucHtml(p, i, pl.length, s)).join("");
   const cv = g("canvas"), top = cv.scrollTop;
   g("trang").innerHTML = h; cv.scrollTop = top;
-  document.querySelectorAll("#giay .ed").forEach(capNhatPh);
+  g("khung").classList.toggle("rongngang", pl.some(p => p.ngang));
+  g("trang").querySelectorAll("[data-ic]").forEach(e => e.outerHTML = ic(e.dataset.ic, 14));
+  document.querySelectorAll("#trang .ed").forEach(capNhatPh);
   capNhat();
 }
 function kyKhoi(ky) {
@@ -605,15 +665,15 @@ function md(node) {
   }
   return out.replace(/\u00a0/g, " ");
 }
-function docThan() {
-  const nd = g("nd"); if (!nd) return S.noi_dung || [];
+function docThan(nd = g("nd")) {
+  if (!nd) return S.noi_dung || [];
   const isQD = S.loai === "quyet_dinh", out = [];
   for (const el of nd.childNodes) {
     if (el.nodeType === 3) { const t = el.nodeValue.trim(); if (t) out.push(t); continue; }
     if (el.nodeType !== 1) continue;
     if (el.classList.contains("bangw")) {
       const rows = [...el.querySelectorAll("tr")].map(tr => [...tr.cells].map(td => md(td).replace(/\s+/g," ").trim()));
-      const b = {bang: rows};
+      const b = {bang: rows, ...JSON.parse(el.dataset.them || "{}")};
       const w = (el.dataset.doRong||"").split(/[,;\s]+/).map(Number).filter(n=>n>0); if (w.length) b.do_rong = w;
       if (el.dataset.tieuDe) b.tieu_de = el.dataset.tieuDe;
       out.push(b); continue;
@@ -635,6 +695,10 @@ function dongBo() {
     if (f.startsWith("ky.")) { S.ky = S.ky || {}; S.ky[f.slice(3)] = v; } else S[f] = v;
   });
   S.noi_dung = docThan();
+  document.querySelectorAll(".phuluc").forEach(el => {
+    const p = S.phu_luc && S.phu_luc[+el.dataset.i]; if (!p) return;
+    p.ten = dongs(el.querySelector(".ed")).join("\n"); p.noi_dung = docThan(el.querySelector(".nd"));
+  });
 }
 function docForm() {
   dongBo();
@@ -645,6 +709,7 @@ function docForm() {
   if (s.loai === "ket_luan_giam_dinh") for (const k of ["kinh_gui","can_cu","trich_yeu","don_vi_soan","so","so_ky_hieu","noi_nhan","tham_quyen"]) delete s[k];
   else { delete s.thanh_vien; delete s.xac_nhan; delete s.so_qd_trung_cau; }
   if (s.can_cu && !s.can_cu.length) delete s.can_cu;
+  if (s.phu_luc) { s.phu_luc = s.phu_luc.filter(p => p.ten || (p.noi_dung||[]).length); if (!s.phu_luc.length) delete s.phu_luc; }
   s.ky = {...{quyen_han:"",chuc_vu:"",ho_ten:"",dong_trong:4}, ...(s.ky||{})};
   return s;
 }
@@ -655,14 +720,18 @@ function docForm() {
 let henT = null;
 function henCapNhat() { clearTimeout(henT); henT = setTimeout(capNhat, 350); }
 function capNhat() { veDieuHuong(); demTu(); veNgatTrang(); trangThaiKieu(); }
+function vungHienTai() {  // phần nội dung đang đặt con trỏ: thân văn bản hoặc một phụ lục
+  const n = getSelection().anchorNode, e = n && (n.nodeType === 1 ? n : n.parentNode);
+  return e && e.closest ? e.closest(".nd") : null;
+}
 function khoiHienTai() {
-  const sel = getSelection(), nd = g("nd"); if (!sel.rangeCount || !nd) return null;
+  const sel = getSelection(), nd = vungHienTai(); if (!sel.rangeCount || !nd) return null;
   let n = sel.anchorNode; if (!n || !nd.contains(n) || n === nd) return null;
   while (n.parentNode !== nd) n = n.parentNode;
   return n.nodeType === 1 ? n : null;
 }
 function cacKhoiChon() {
-  const sel = getSelection(), nd = g("nd"); if (!sel.rangeCount || !nd) return [];
+  const sel = getSelection(), nd = vungHienTai(); if (!sel.rangeCount || !nd) return [];
   const r = sel.getRangeAt(0); if (!nd.contains(r.commonAncestorContainer)) return [];
   const ds = [...nd.children].filter(c => r.intersectsNode(c) && !c.classList.contains("bangw"));
   return ds;
@@ -682,7 +751,7 @@ function dat_con_tro(el, cuoi=false) {
   const s = getSelection(); s.removeAllRanges(); s.addRange(r);
 }
 function themDoan(k) {
-  const nd = g("nd"); if (!nd) return;
+  const nd = vungHienTai() || g("nd"); if (!nd) return;
   const p = document.createElement("p"); p.className = "k-" + k; p.innerHTML = "<br>";
   const b = khoiHienTai();
   if (b) b.after(p); else nd.appendChild(p);
@@ -699,9 +768,9 @@ function dichDoan(d) {
 function xoaDoan() {
   const ds = cacKhoiChon(); if (!ds.length) return bao("Đặt con trỏ vào đoạn cần xóa");
   if (ds.some(x=>x.innerText.trim().length > 40) && !confirm(`Xóa ${ds.length} đoạn đang chọn?`)) return;
-  const sau = ds[ds.length-1].nextElementSibling || ds[0].previousElementSibling;
+  const sau = ds[ds.length-1].nextElementSibling || ds[0].previousElementSibling, nd = ds[0].parentNode;
   ds.forEach(x=>x.remove());
-  if (!g("nd").children.length) g("nd").innerHTML = `<p class="k-doan"><br></p>`;
+  if (!nd.children.length) nd.innerHTML = `<p class="k-doan"><br></p>`;
   if (sau) dat_con_tro(sau); daSua(); capNhat();
 }
 function lenh(c) {
@@ -734,7 +803,7 @@ function chenBang() {
   const dau = c===3 ? ["STT","Nội dung","Ghi chú"] : Array.from({length:c},(_,i)=>i?"Cột "+(i+1):"STT");
   const rows = [dau, ...Array.from({length:r-1},(_,i)=>Array.from({length:c},(_,j)=>j?"":String(i+1)))];
   const tmp = document.createElement("div"); tmp.innerHTML = khoiHtml({bang: rows}, false);
-  const el = tmp.firstChild, b = khoiHienTai(), nd = g("nd");
+  const el = tmp.firstChild, b = khoiHienTai(), nd = vungHienTai() || g("nd");
   if (b) b.after(el); else nd.appendChild(el);
   if (!el.nextElementSibling) { const p = document.createElement("p"); p.className = "k-doan"; p.innerHTML = "<br>"; el.after(p); }
   const td = el.querySelector("tr:nth-child(2) td:nth-child(2)") || el.querySelector("td"); td.focus(); dat_con_tro(td);
@@ -752,9 +821,13 @@ function bangOp(op) {
   else if (op === "xoaCot") { if (tr.cells.length > 1) [...tb.rows].forEach(r => r.cells[ci] && r.deleteCell(ci)); }
   else if (op === "xoaBang") { if (!confirm("Xóa cả bảng?")) return; w.remove(); oHienTai = null; g("tbBang").style.display = "none"; chonRb("home"); }
   else if (op === "doRong") {
-    const v = prompt(`Độ rộng ${tr.cells.length} cột (cm), cách nhau dấu phẩy. Tổng nên bằng 16:`, w.dataset.doRong || ""); if (v === null) return;
-    w.dataset.doRong = v; const ws = v.split(/[,;\s]+/).map(Number);
-    [...tb.rows[0].cells].forEach((c,i) => c.style.width = ws[i] ? ws[i]+"cm" : "");
+    const v = prompt(`Độ rộng ${tr.cells.length} cột (cm), cách nhau dấu phẩy. Tổng nên bằng ${w.classList.contains("ngang") || w.closest(".pl-ngang") ? "24,7" : "16"}:`, w.dataset.doRong || ""); if (v === null) return;
+    w.dataset.doRong = v; veRongCot(w);
+  } else if (op === "ngang") {
+    if (w.closest(".pl-ngang")) return bao("Cả phụ lục này đã nằm ngang");
+    const them = JSON.parse(w.dataset.them || "{}");
+    if (them.ngang) delete them.ngang; else them.ngang = true;
+    w.dataset.them = JSON.stringify(them); w.classList.toggle("ngang", !!them.ngang); veRongCot(w); nutBangNgang();
   } else if (op === "tieuDe") {
     const v = prompt("Tiêu đề bảng (để trống để bỏ):", w.dataset.tieuDe || ""); if (v === null) return;
     w.dataset.tieuDe = v.trim(); let p = w.querySelector(".bang-td");
@@ -762,6 +835,12 @@ function bangOp(op) {
   }
   daSua(); capNhat();
 }
+
+function veRongCot(w) {
+  const ws = (w.dataset.doRong||"").split(/[,;\s]+/).map(Number);
+  [...w.querySelector("tr").cells].forEach((c,i) => c.style.width = rongCot(ws, i, w.classList.contains("ngang")));
+}
+function nutBangNgang() { g("btnBangNgang").classList.toggle("on", !!(oHienTai && oHienTai.closest(".bangw.ngang, .pl-ngang"))); }
 
 // ---- bắt sự kiện trên trang ----
 function ganSuKien() {
@@ -774,7 +853,7 @@ function ganSuKien() {
   tr.addEventListener("keydown", e => {
     const el = e.target;
     if (e.key === "Enter" && el.hasAttribute && el.hasAttribute("data-mot")) { e.preventDefault(); return; }
-    if (e.key === "Enter" && el.id === "nd" && !e.shiftKey) {
+    if (e.key === "Enter" && el.classList && el.classList.contains("nd") && !e.shiftKey) {
       setTimeout(() => { const b = khoiHienTai(); if (b && !b.innerText.trim() && !/k-doan/.test(b.className) && b.tagName === "P") { b.className = "k-doan"; trangThaiKieu(); } }, 0);
     }
     if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); }
@@ -792,7 +871,7 @@ function ganSuKien() {
 document.addEventListener("selectionchange", () => {
   const sel = getSelection(); const n = sel.anchorNode;
   const td = n && (n.nodeType===1 ? n : n.parentNode).closest && (n.nodeType===1 ? n : n.parentNode).closest(".bangw td");
-  if (td) { oHienTai = td; g("tbBang").style.display = ""; }
+  if (td) { oHienTai = td; g("tbBang").style.display = ""; nutBangNgang(); }
   else if (n && g("trang").contains(n)) { g("tbBang").style.display = "none"; if (g("tbBang").classList.contains("on")) chonRb("home"); }
   trangThaiKieu();
   try { g("btnB").classList.toggle("on", document.queryCommandState("bold")); g("btnI").classList.toggle("on", document.queryCommandState("italic")); } catch(e) {}
@@ -802,33 +881,45 @@ function trangThaiKieu() {
   const k = b ? (b.classList.contains("bangw") ? "bang" : ((b.className.match(/k-(\w+)/)||[])[1] || "doan")) : null;
   document.querySelectorAll(".kieu-it").forEach(x => x.classList.toggle("on", x.dataset.k === k));
   const ae = document.activeElement, f = ae && ae.dataset && ae.dataset.f;
-  g("stKieu").textContent = k ? "Kiểu: " + (k === "bang" ? "Bảng" : TEN_KIEU[k]) : (f ? "Đang sửa: " + ({trich_yeu:"Trích yếu",kinh_gui:"Kính gửi",noi_nhan:"Nơi nhận",can_cu:"Căn cứ",tham_quyen:"Thẩm quyền",thanh_vien:"Thành viên",xac_nhan:"Xác nhận",so_qd_trung_cau:"Số QĐ trưng cầu"}[f] || "Người ký") : "");
+  g("stKieu").textContent = k ? "Kiểu: " + (k === "bang" ? "Bảng" : TEN_KIEU[k]) : (f ? "Đang sửa: " + ({trich_yeu:"Trích yếu",kinh_gui:"Kính gửi",noi_nhan:"Nơi nhận",can_cu:"Căn cứ",tham_quyen:"Thẩm quyền",thanh_vien:"Thành viên",xac_nhan:"Xác nhận",so_qd_trung_cau:"Số QĐ trưng cầu",ten_phu_luc:"Tên phụ lục"}[f] || "Người ký") : "");
 }
+let mucDieuHuong = [];
 function veDieuHuong() {
-  const nd = g("nd"); if (!nd) return;
-  const ds = [...nd.children].map((el,i)=>({el,i,k:(el.className.match(/k-(muc\d)/)||[])[1]})).filter(x=>x.k);
-  g("dsMuc").innerHTML = ds.length ? ds.map(x=>`<div class="m c${x.k.slice(-1)}" data-i="${x.i}" title="${esc(x.el.innerText)}">${esc(x.el.innerText.trim()||"(trống)")}</div>`).join("")
+  if (!g("nd")) return;
+  const ds = [];
+  document.querySelectorAll("#trang .nd").forEach(nd => {
+    const pl = nd.closest(".phuluc");
+    if (pl) { const ten = dongs(pl.querySelector(".ed")).join(" "); ds.push({el:pl.querySelector(".ed"), c:1, chu:pl.firstElementChild.textContent + (ten ? ". " + ten : "")}); }
+    for (const el of nd.children) { const k = (el.className.match(/k-muc(\d)/)||[])[1]; if (k) ds.push({el, c:k, chu:el.innerText.trim()||"(trống)"}); }
+  });
+  mucDieuHuong = ds.map(x => x.el);
+  g("dsMuc").innerHTML = ds.length ? ds.map((x,i)=>`<div class="m c${x.c}" data-i="${i}" title="${esc(x.chu)}">${esc(x.chu)}</div>`).join("")
     : `<div class="rong">Chưa có mục nào. Dùng kiểu “Mục”, “Tiêu đề lớn” để tạo đề mục — chúng sẽ hiện ở đây.</div>`;
 }
 g("dsMuc").addEventListener("click", e => {
   const m = e.target.closest(".m"); if (!m) return;
-  const el = g("nd").children[+m.dataset.i]; if (!el) return;
-  el.scrollIntoView({behavior:"smooth", block:"center"}); g("nd").focus(); dat_con_tro(el); nhay(el);
+  const el = mucDieuHuong[+m.dataset.i]; if (!el || !document.contains(el)) return;
+  el.scrollIntoView({behavior:"smooth", block:"center"}); el.closest("[contenteditable=true]").focus({preventScroll:true}); dat_con_tro(el); nhay(el);
 });
 function nhay(el) { el.classList.remove("nhay"); void el.offsetWidth; el.classList.add("nhay"); }
 function demTu() {
   const pg = g("giay"); if (!pg) return;
-  const n = (g("nd").innerText.match(/\S+/g) || []).length;
+  const n = [...document.querySelectorAll("#trang .nd")].reduce((t, nd) => t + (nd.innerText.match(/\S+/g) || []).length, 0);
   g("stTu").textContent = n.toLocaleString("vi-VN") + " từ (nội dung)";
 }
 function veNgatTrang() {
   const pg = g("giay"); if (!pg) return;
-  pg.querySelectorAll(".ngatrang").forEach(x=>x.remove());
-  const cm = 96 / 2.54; let n = 1;
-  while ((2 + 25.7*n) * cm < pg.offsetHeight - 2*cm) {
-    const d = document.createElement("div"); d.className = "ngatrang"; d.style.top = ((2 + 25.7*n) * cm) + "px";
-    d.innerHTML = `<span>Trang ${n+1} ▸</span>`; pg.appendChild(d); n++;
-  }
+  document.querySelectorAll("#trang .ngatrang").forEach(x=>x.remove());
+  const cm = 96 / 2.54; let n = 0;
+  document.querySelectorAll("#trang .giay").forEach(to => {  // phụ lục đánh số trang riêng
+    const cao = to.classList.contains("pl-ngang") ? 17 : 25.7; let k = 1;
+    while ((2 + cao*k) * cm < to.offsetHeight - 2*cm - 4) {  // trừ 4px: làm tròn không được tính thành một trang
+      const d = document.createElement("div"); d.className = "ngatrang"; d.style.top = ((2 + cao*k) * cm) + "px";
+      d.innerHTML = `<span>Trang ${k+1} ▸</span>`; to.appendChild(d); k++;
+    }
+    n += k;
+  });
+  document.querySelectorAll("#trang .giay:not(.pl-ngang) .bangw.ngang").forEach(b => n += b.nextElementSibling ? 2 : 1);
   g("stTrang").textContent = `≈ ${n} trang`;
   g("stTrang").title = "Ước lượng. Chế độ “Bản Word” cho số trang chính xác.";
 }
@@ -902,9 +993,10 @@ function batTat(x) {
 function datZoom(z) {
   zoom = Math.max(50, Math.min(200, Math.round(z)));
   g("khung").style.zoom = zoom / 100; g("zoomTr").value = zoom; g("stZoom").textContent = zoom + "%";
-  document.querySelectorAll("#anhWord img").forEach(im => im.style.width = (794 * zoom / 100) + "px");
+  document.querySelectorAll("#anhWord img").forEach(coAnh);
 }
-function vuaKhung() { datZoom((g("canvas").clientWidth - 60) / 794 * 100); }
+function coAnh(im) { im.style.width = ((im.naturalWidth > im.naturalHeight ? 1123 : 794) * zoom / 100) + "px"; }  // trang ngang rộng 29,7 cm
+function vuaKhung() { datZoom((g("canvas").clientWidth - 60) / (g("khung").classList.contains("rongngang") ? 1123 : 794) * 100); }
 function veThuoc() {
   const cm = 96/2.54; let h = `<div class="le" style="left:0;width:${3*cm}px"></div><div class="le" style="right:0;width:${2*cm}px"></div>`;
   for (let c = 0; c <= 21; c += 0.25) {
@@ -923,7 +1015,7 @@ async function cheDo(m) {
     const r = await api("/api/xem-word", {spec: docForm()});
     if (!r) { g("anhWord").innerHTML = `<div class="nhan">Không dựng được.</div>`; return; }
     g("anhWord").innerHTML = `<div class="nhan">${r.trang.length} trang — dựng bằng MS Word từ nội dung hiện tại · <a href="#" onclick="cheDo('soan');return false">quay lại soạn thảo</a></div>` +
-      r.trang.map(u=>`<img src="${u}" style="width:${794*zoom/100}px">`).join("");
+      r.trang.map(u=>`<img src="${u}" style="width:${794*zoom/100}px" onload="coAnh(this)">`).join("");
     g("stTrang").textContent = `${r.trang.length} trang (Word)`;
     hienKiemTra(r.kiem_tra, false);
   }
@@ -1001,7 +1093,7 @@ function thayHet() {
   dongBo(); let dem = 0;
   const rep = v => typeof v === "string" ? (dem += v.split(a).length - 1, v.split(a).join(b))
             : Array.isArray(v) ? v.map(rep) : (v && typeof v === "object") ? Object.fromEntries(Object.entries(v).map(([k,x]) => [k, k==="do_rong"?x:rep(x)])) : v;
-  for (const k of ["trich_yeu","kinh_gui","can_cu","tham_quyen","noi_dung","noi_nhan","thanh_vien","xac_nhan","so_qd_trung_cau"]) if (S[k] !== undefined) S[k] = rep(S[k]);
+  for (const k of ["trich_yeu","kinh_gui","can_cu","tham_quyen","noi_dung","noi_nhan","thanh_vien","xac_nhan","so_qd_trung_cau","phu_luc"]) if (S[k] !== undefined) S[k] = rep(S[k]);
   if (S.ky) for (const k of ["quyen_han","chuc_vu","ho_ten"]) if (S.ky[k]) S.ky[k] = rep(S.ky[k]);
   veTrang(); if (dem) daSua(); bao(`Đã thay ${dem} chỗ`);
 }
@@ -1179,9 +1271,9 @@ async function aiSua(tacVu) {
   if (tacVu === "tuy_chinh") { yc = prompt("Bạn muốn AI sửa đoạn này thế nào?"); if (!yc) return; }
   if (aiKhoi) aiKhoi.classList.remove("dangsua");
   aiKhoi = b; b.classList.add("dangsua");
-  const s = docForm(), idx = [...g("nd").children].indexOf(b);
+  const s = docForm(), cung = [...b.parentNode.children], idx = cung.indexOf(b);
   const nc = {loai:s.loai, trich_yeu:s.trich_yeu, kinh_gui:[].concat(s.kinh_gui||[]).join("; "),
-    cac_doan:[...g("nd").children].filter((x,j)=>j!==idx && !x.classList.contains("bangw")).map(x=>x.innerText.trim()).filter(Boolean)};
+    cac_doan:cung.filter((x,j)=>j!==idx && !x.classList.contains("bangw")).map(x=>x.innerText.trim()).filter(Boolean)};
   const r = await goiAI("/api/ai/sua", {text, tac_vu: tacVu, yeu_cau: yc, ngu_canh: nc}, "AI đang sửa đoạn…");
   if (!r) { b.classList.remove("dangsua"); aiKhoi = null; return; }
   window._goiY = r.text;
@@ -1217,6 +1309,8 @@ async function chaySoanAI() {
   const r = await goiAI("/api/ai/soan", {loai, yeu_cau: yc, tai_lieu: tl, spec: giu ? cu : null}, "AI đang soạn văn bản… (thường 30–90 giây)");
   if (!r) { moSoanAI(); g("aiYC").value = yc; g("aiTL").value = tl; return; }
   S = {...cu, loai};
+  if (Array.isArray(r.phu_luc) && r.phu_luc.length) S.phu_luc = r.phu_luc.map(p => ({ten:"", noi_dung:[], ngang:false, ...p}));
+  else if (!giu) delete S.phu_luc;
   for (const k of ["trich_yeu","kinh_gui","can_cu","noi_dung","noi_nhan","so_qd_trung_cau","thanh_vien","xac_nhan"]) if (r[k] !== undefined) S[k] = r[k];
   if (r.ky && r.ky.ho_ten) S.ky = {...(cu.ky||{}), ...r.ky};
   if (loai === "cong_van" && !S.don_vi_soan && CH.phong_mac_dinh) S.don_vi_soan = CH.phong_mac_dinh;

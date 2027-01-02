@@ -1,0 +1,164 @@
+{
+  "loai": "ke_hoach",
+  "don_vi_soan": "VP",
+  "nam": 2027,
+  "trich_yeu": "Tập huấn kỹ năng số cho cán bộ, công chức\nnăm 2027",
+  "noi_dung": [
+    "Thực hiện Kế hoạch số 15/KH-UBND ngày 04/01/2027 của Ủy ban nhân dân tỉnh X về chuyển đổi số năm 2027, Sở Y ban hành kế hoạch tập huấn như sau:",
+    "## 1. Mục đích",
+    "Nâng cao kỹ năng sử dụng các nền tảng số dùng chung cho cán bộ, công chức cấp xã.",
+    "## 2. Tiến độ thực hiện",
+    {
+      "bang": [
+        [
+          "STT",
+          "Nội dung công việc",
+          "Đơn vị chủ trì",
+          "Đơn vị phối hợp",
+          "Thời gian bắt đầu",
+          "Thời gian hoàn thành",
+          "Sản phẩm",
+          "Ghi chú"
+        ],
+        [
+          "1",
+          "Lập danh sách học viên",
+          "Văn phòng Sở",
+          "UBND các xã, phường",
+          "05/01/2027",
+          "15/01/2027",
+          "Danh sách học viên",
+          ""
+        ],
+        [
+          "2",
+          "Tổ chức lớp tập huấn",
+          "Văn phòng Sở",
+          "Các phòng thuộc Sở",
+          "20/01/2027",
+          "21/01/2027",
+          "02 lớp tập huấn",
+          ""
+        ],
+        [
+          "3",
+          "Tổng hợp, báo cáo kết quả",
+          "Văn phòng Sở",
+          "UBND các xã, phường",
+          "22/01/2027",
+          "29/01/2027",
+          "Báo cáo kết quả",
+          ""
+        ]
+      ],
+      "do_rong": [
+        1.2,
+        4.5,
+        3,
+        3.3,
+        2.7,
+        2.7,
+        3.5,
+        2
+      ],
+      "co_chu": 13,
+      "ngang": true
+    },
+    "## 3. Tổ chức thực hiện",
+    "- Văn phòng Sở chủ trì thực hiện Kế hoạch; phân bổ học viên theo Phụ lục I, chương trình học theo Phụ lục II.",
+    "- Các đơn vị báo cáo kết quả theo yêu cầu của Kế hoạch số 15/KH-UBND./."
+  ],
+  "noi_nhan": [
+    "UBND tỉnh (b/c);",
+    "UBND các xã, phường;",
+    "Các phòng, đơn vị thuộc Sở;",
+    "Lưu: VT, VP."
+  ],
+  "ky": {
+    "quyen_han": "KT. GIÁM ĐỐC",
+    "chuc_vu": "PHÓ GIÁM ĐỐC",
+    "ho_ten": "Nguyễn Văn A",
+    "dong_trong": 4
+  },
+  "phu_luc": [
+    {
+      "ten": "Phân bổ học viên",
+      "ngang": false,
+      "noi_dung": [
+        "Mỗi xã, phường cử 02 cán bộ, công chức tham gia:",
+        {
+          "bang": [
+            [
+              "STT",
+              "Đơn vị",
+              "Số học viên",
+              "Lớp"
+            ],
+            [
+              "1",
+              "Xã A",
+              "02",
+              "Lớp 1"
+            ],
+            [
+              "2",
+              "Xã B",
+              "02",
+              "Lớp 1"
+            ],
+            [
+              "3",
+              "Phường C",
+              "02",
+              "Lớp 2"
+            ]
+          ],
+          "do_rong": [
+            1.5,
+            7.5,
+            3.5,
+            3.5
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Chương trình tập huấn",
+      "ngang": true,
+      "noi_dung": [
+        {
+          "bang": [
+            [
+              "Ngày",
+              "Thời gian",
+              "Nội dung",
+              "Người trình bày",
+              "Địa điểm"
+            ],
+            [
+              "20/01/2027",
+              "8 giờ 00 - 11 giờ 00",
+              "Khai thác nền tảng số dùng chung",
+              "Trần Văn B",
+              "Hội trường Sở Y"
+            ],
+            [
+              "21/01/2027",
+              "8 giờ 00 - 11 giờ 00",
+              "An toàn thông tin trong xử lý công việc",
+              "Lê Thị C",
+              "Hội trường Sở Y"
+            ]
+          ],
+          "do_rong": [
+            3,
+            4.5,
+            8.5,
+            4.5,
+            4.2
+          ]
+        }
+      ]
+    }
+  ]
+}

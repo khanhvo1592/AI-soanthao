@@ -4,6 +4,7 @@ use std::path::Path;
 
 use serde::Serialize;
 use serde_json::Value;
+use vanban_core::the_thuc::nhan_phu_luc;
 use vanban_core::{Khoi, LoaiVanBan, Spec};
 
 use crate::{doc_file, LoiKiemTra};
@@ -94,6 +95,38 @@ impl KetQuaSoSanh {
     }
 }
 
+/// Các dòng của một phần nội dung; `dau` là tiền tố nhãn ("Phụ lục I, ").
+fn them_khoi(ds: &mut Vec<DongVanBan>, dau: &str, khoi: &[Khoi]) {
+    let (mut so_nd, mut so_bang) = (0usize, 0usize);
+    let nhan = |s: String| format!("{dau}{s}");
+    for k in khoi {
+        match k {
+            Khoi::Dong(s) => {
+                so_nd += 1;
+                them(ds, &nhan(format!("Nội dung {so_nd}")), s);
+            }
+            Khoi::CanCu { can_cu } => {
+                for (i, d) in can_cu.iter().enumerate() {
+                    them(ds, &nhan(format!("Căn cứ nội dung {}", i + 1)), d);
+                }
+            }
+            Khoi::Bang(b) => {
+                so_bang += 1;
+                if let Some(td) = b.tieu_de.as_deref() {
+                    them(ds, &nhan(format!("Bảng {so_bang}")), td);
+                }
+                if b.ngang == Some(true) {
+                    them(ds, &nhan(format!("Bảng {so_bang}, hướng giấy")), "Trang ngang");
+                }
+                for (h, hang) in b.bang.iter().enumerate() {
+                    let chu = hang.iter().map(|o| o.0.as_str()).collect::<Vec<_>>().join(" | ");
+                    them(ds, &nhan(format!("Bảng {so_bang}, hàng {}", h + 1)), &chu);
+                }
+            }
+        }
+    }
+}
+
 /// Tách spec JSON thành các dòng nội dung để so sánh.
 pub fn dong_tu_spec(spec: &Spec) -> Vec<DongVanBan> {
     let mut ds = Vec::new();
@@ -157,31 +190,7 @@ pub fn dong_tu_spec(spec: &Spec) -> Vec<DongVanBan> {
             them(&mut ds, &format!("Thẩm quyền {}", i + 1), d);
         }
     }
-    let mut so_nd = 0usize;
-    let mut so_bang = 0usize;
-    for khoi in &spec.noi_dung {
-        match khoi {
-            Khoi::Dong(s) => {
-                so_nd += 1;
-                them(&mut ds, &format!("Nội dung {so_nd}"), s);
-            }
-            Khoi::CanCu { can_cu } => {
-                for (i, d) in can_cu.iter().enumerate() {
-                    them(&mut ds, &format!("Căn cứ nội dung {}", i + 1), d);
-                }
-            }
-            Khoi::Bang(b) => {
-                so_bang += 1;
-                if let Some(td) = b.tieu_de.as_deref() {
-                    them(&mut ds, &format!("Bảng {so_bang}"), td);
-                }
-                for (h, hang) in b.bang.iter().enumerate() {
-                    let chu = hang.iter().map(|o| o.0.as_str()).collect::<Vec<_>>().join(" | ");
-                    them(&mut ds, &format!("Bảng {so_bang}, hàng {}", h + 1), &chu);
-                }
-            }
-        }
-    }
+    them_khoi(&mut ds, "", &spec.noi_dung);
     if let Some(k) = spec.ket.as_deref() {
         them(&mut ds, "Kết", k);
     }
@@ -194,6 +203,18 @@ pub fn dong_tu_spec(spec: &Spec) -> Vec<DongVanBan> {
         them(&mut ds, "Quyền hạn ký", &ky.quyen_han);
         them(&mut ds, "Chức vụ ký", &ky.chuc_vu);
         them(&mut ds, "Người ký", &ky.ho_ten);
+    }
+    let phu_luc = spec.phu_luc.as_deref().unwrap_or_default();
+    for (i, pl) in phu_luc.iter().enumerate() {
+        let nhan = nhan_phu_luc(i + 1, phu_luc.len());
+        them(&mut ds, &nhan, &pl.ten.replace('\n', " "));
+        if pl.ngang {
+            them(&mut ds, &format!("{nhan}, hướng giấy"), "Trang ngang");
+        }
+        if let Some(k) = pl.kem_theo.as_deref() {
+            them(&mut ds, &format!("{nhan}, kèm theo"), k);
+        }
+        them_khoi(&mut ds, &format!("{nhan}, "), &pl.noi_dung);
     }
     if let Some(cq) = &spec.co_quan_kl {
         for (i, d) in cq.iter().enumerate() {

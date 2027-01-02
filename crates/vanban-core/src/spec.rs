@@ -95,6 +95,23 @@ pub struct Bang {
     /// Hàng đầu là hàng tiêu đề (đậm, căn giữa); mặc định có.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dong_tieu_de: Option<bool>,
+    /// Bảng rộng: đặt trên trang giấy nằm ngang riêng (NĐ 30, Phụ lục I, Phần I, Mục I.2).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ngang: Option<bool>,
+}
+
+/// Một phụ lục kèm theo văn bản (NĐ 30, Phụ lục I, Phần I, Mục III.1). Số thứ tự tự đánh.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PhuLuc {
+    /// Tên phụ lục; xuống dòng bằng "\n".
+    pub ten: String,
+    pub noi_dung: Vec<Khoi>,
+    /// Cả phụ lục trình bày theo chiều ngang khổ giấy.
+    pub ngang: bool,
+    /// Ghi đè dòng "(Kèm theo …)"; bỏ trống thì tự ghép từ số, ngày và tên cơ quan.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kem_theo: Option<String>,
 }
 
 /// Nội dung một ô bảng: nhận chuỗi, số hoặc giá trị đúng/sai (in như `str()` của Python).
@@ -210,6 +227,9 @@ pub struct Spec {
     // --- phần cuối ---
     pub noi_nhan: Option<Vec<String>>,
     pub ky: Option<NguoiKy>,
+    /// Các phụ lục đặt sau phần chữ ký.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub phu_luc: Option<Vec<PhuLuc>>,
 
     // --- giám định tư pháp ---
     pub co_quan_kl: Option<Vec<String>>,

@@ -7,6 +7,8 @@ use regex::Regex;
 
 use crate::docx::{CanLe, TaiLieu};
 use crate::loi::LoiKiemTra;
+use crate::phu_luc::ra_phu_luc;
+use crate::vien_dan::ra_vien_dan;
 
 /// Kết quả rà soát: danh sách dòng `[LỖI]` / `[CẢNH BÁO]` / `[ĐẠT]`.
 #[derive(Debug, Clone)]
@@ -123,6 +125,11 @@ fn them(dk: bool, dat: &mut Vec<String>, loi: &mut Vec<String>, cau: String) {
     }
 }
 
+/// A4 dọc, hoặc ngang khi văn bản có bảng rộng.
+fn la_a4(rong: f64, cao: f64) -> bool {
+    (rong, cao) == (21.0, 29.7) || (rong, cao) == (29.7, 21.0)
+}
+
 /// Rà soát tài liệu đã đọc.
 pub fn kiem_tra_tai_lieu(doc: &TaiLieu) -> KetQuaKiemTra {
     let mut loi = Vec::new();
@@ -130,7 +137,7 @@ pub fn kiem_tra_tai_lieu(doc: &TaiLieu) -> KetQuaKiemTra {
     let mut ok = Vec::new();
 
     them(
-        (doc.rong_cm, doc.cao_cm) == (21.0, 29.7),
+        la_a4(doc.rong_cm, doc.cao_cm),
         &mut ok,
         &mut loi,
         format!("Khổ giấy {}x{} cm (yêu cầu A4 21x29,7)", doc.rong_cm, doc.cao_cm),
@@ -138,6 +145,18 @@ pub fn kiem_tra_tai_lieu(doc: &TaiLieu) -> KetQuaKiemTra {
     let rng = [("trên", doc.le_tren, 2.0, 2.5), ("dưới", doc.le_duoi, 2.0, 2.5), ("trái", doc.le_trai, 3.0, 3.5), ("phải", doc.le_phai, 1.5, 2.0)];
     for (ten, gt, a, b) in rng {
         them(a <= gt && gt <= b, &mut ok, &mut loi, format!("Lề {ten} {gt} cm (quy định {a}-{b} cm)"));
+    }
+
+    for (i, p) in doc.cac_phan.iter().enumerate().skip(1) {
+        if !la_a4(p.rong_cm, p.cao_cm) {
+            loi.push(format!("Phần {}: khổ giấy {}x{} cm (yêu cầu A4)", i + 1, p.rong_cm, p.cao_cm));
+        }
+        let le = [("trên", p.le_tren, 2.0, 2.5), ("dưới", p.le_duoi, 2.0, 2.5), ("trái", p.le_trai, 3.0, 3.5), ("phải", p.le_phai, 1.5, 2.0)];
+        for (ten, gt, a, b) in le {
+            if !(a..=b).contains(&gt) {
+                loi.push(format!("Phần {}: lề {ten} {gt} cm (quy định {a}-{b} cm)", i + 1));
+            }
+        }
     }
 
     let paras: Vec<_> = doc.moi_doan().collect();
@@ -347,6 +366,22 @@ pub fn kiem_tra_tai_lieu(doc: &TaiLieu) -> KetQuaKiemTra {
         }
     } else {
         cb.push("Chưa đánh số trang (bắt buộc nếu văn bản > 1 trang; giữa, trên đầu trang, cỡ 13-14)".into());
+    }
+
+    let (so_phu_luc, loi_pl, cb_pl) = ra_phu_luc(doc);
+    if so_phu_luc > 0 && loi_pl.is_empty() && cb_pl.is_empty() {
+        ok.push(format!("Phụ lục: {so_phu_luc}, đúng cách trình bày"));
+    }
+    loi.extend(loi_pl);
+    cb.extend(cb_pl);
+
+    // Kết luận giám định có cách ghi riêng. Dòng căn giữa (trích yếu, "Kèm theo …") không phải viện dẫn.
+    if !la_gd {
+        let vd = ra_vien_dan(doc.doan_than.iter().filter(|p| p.can_le != Some(CanLe::Giua)).map(|p| p.chu.as_str()));
+        if vd.so_van_ban > 0 && vd.canh_bao.is_empty() {
+            ok.push(format!("Viện dẫn {} văn bản, đúng cách ghi", vd.so_van_ban));
+        }
+        cb.extend(vd.canh_bao);
     }
 
     if ket_thuc().is_match(&full) {

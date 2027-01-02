@@ -119,6 +119,8 @@ pub struct Hang {
     /// Mỗi ô là danh sách đoạn (rỗng thì tự thêm một đoạn trống khi ghi).
     pub o: Vec<Vec<Doan>>,
     pub khong_tach: bool,
+    /// Lặp lại ở đầu mỗi trang khi bảng dài qua trang.
+    pub lap_lai: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -135,7 +137,7 @@ impl Bang {
         Self {
             kieu: KieuBang::BoCuc { thut_trai },
             rong,
-            hang: (0..so_hang).map(|_| Hang { o: vec![Vec::new(); n], khong_tach: false }).collect(),
+            hang: (0..so_hang).map(|_| Hang { o: vec![Vec::new(); n], khong_tach: false, lap_lai: false }).collect(),
         }
     }
 
@@ -153,15 +155,52 @@ impl Bang {
 pub enum PhanTu {
     Doan(Doan),
     Bang(Bang),
+    /// Hết một phần (section); phần sau sang trang mới.
+    HetPhan(PhanTrang),
+}
+
+/// Hướng giấy và cách đánh số trang của một phần.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PhanTrang {
+    pub ngang: bool,
+    /// Phần của phụ lục (trang đầu đánh số lại từ 1).
+    pub phu_luc: bool,
+    /// Phần mở đầu văn bản hoặc phụ lục: trang đầu không hiện số.
+    pub trang_dau: bool,
+}
+
+impl Default for PhanTrang {
+    fn default() -> Self {
+        Self { ngang: false, phu_luc: false, trang_dau: true }
+    }
 }
 
 /// Danh sách phần tử của thân văn bản.
 #[derive(Debug, Default)]
 pub struct Than {
     pub phan_tu: Vec<PhanTu>,
+    /// Phần đang ghi (phần cuối khi dựng xong).
+    pub phan: PhanTrang,
 }
 
 impl Than {
+    /// Kết thúc phần đang ghi, sang phần mới.
+    pub fn sang_phan(&mut self, moi: PhanTrang) {
+        // dòng trống đệm sau bảng có thể tràn thành một trang trắng
+        if matches!(self.phan_tu.last(), Some(PhanTu::Doan(d)) if d.chu.is_empty() && !d.vien_duoi) {
+            self.phan_tu.pop();
+        }
+        self.phan_tu.push(PhanTu::HetPhan(self.phan));
+        self.phan = moi;
+    }
+
+    /// Đổi hướng giấy nếu khác hướng hiện tại; số trang chạy tiếp.
+    pub fn xoay(&mut self, ngang: bool) {
+        if self.phan.ngang != ngang {
+            self.sang_phan(PhanTrang { ngang, trang_dau: false, ..self.phan });
+        }
+    }
+
     pub fn them(&mut self, d: Doan) {
         self.phan_tu.push(PhanTu::Doan(d));
     }
@@ -174,7 +213,7 @@ impl Than {
     pub fn bang_mut(&mut self, i: usize) -> &mut Bang {
         match &mut self.phan_tu[i] {
             PhanTu::Bang(b) => b,
-            PhanTu::Doan(_) => unreachable!("chỉ số {i} không phải bảng"),
+            _ => unreachable!("chỉ số {i} không phải bảng"),
         }
     }
 
@@ -337,8 +376,15 @@ pub fn ghi_bang(x: &mut String, b: &Bang) {
     x.push_str("</w:tblGrid>");
     for h in &b.hang {
         x.push_str("<w:tr>");
-        if h.khong_tach {
-            x.push_str("<w:trPr><w:cantSplit/></w:trPr>");
+        if h.khong_tach || h.lap_lai {
+            x.push_str("<w:trPr>");
+            if h.khong_tach {
+                x.push_str("<w:cantSplit/>");
+            }
+            if h.lap_lai {
+                x.push_str("<w:tblHeader/>");
+            }
+            x.push_str("</w:trPr>");
         }
         for (j, o) in h.o.iter().enumerate() {
             let rong = b.rong.get(j).map(|&w| twips_cm(w)).unwrap_or(0);

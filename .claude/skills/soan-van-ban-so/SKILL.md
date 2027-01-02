@@ -70,6 +70,7 @@ Người dùng thích sửa nội dung trực tiếp trước khi xuất file. S
   "noi_dung": [ "đoạn văn", "## 1. Tiêu đề mục", {"bang": [[...]]}, ... ],
   "noi_nhan": ["Như trên;", "Lưu: VT, TTBCXB."],
   "ky": {"quyen_han": "KT. GIÁM ĐỐC", "chuc_vu": "PHÓ GIÁM ĐỐC", "ho_ten": "Nguyễn Văn A", "dong_trong": 4},
+  "phu_luc": [{"ten": "Danh sách …", "ngang": false, "noi_dung": ["…", {"bang": [[...]]}]}], // tùy chọn; đặt sau chữ ký
   "cau_hinh": {"co_chu": 14, "gian_dong": 1.0, "cach_doan_truoc": 6, "thut_dau_dong": 1.27}
 }
 ```
@@ -88,9 +89,15 @@ Người dùng thích sửa nội dung trực tiếp trước khi xuất file. S
 | `!! CÓ VI PHẠM.` | đậm, gạch chân (dòng kết luận) |
 | `**đậm**`, `*nghiêng*`, `***đậm nghiêng***` | định dạng trong dòng |
 | `Điều 1. …` (trong QĐ) | tự in đậm "Điều 1." |
-| `{"bang": [[hàng tiêu đề], [..]], "do_rong": [cm,…], "tieu_de": "…", "co_chu": 13}` | bảng kẻ ô, hàng đầu đậm căn giữa |
+| `{"bang": [[hàng tiêu đề], [..]], "do_rong": [cm,…], "tieu_de": "…", "co_chu": 13}` | bảng kẻ ô, hàng đầu đậm căn giữa; thêm `"ngang": true` để bảng rộng nằm trên trang giấy ngang riêng (cột tự giãn kín trang, đề mục ngay trước đi cùng bảng) |
 
 Câu kết (vd `Trân trọng./.` hoặc `… để biết, thực hiện./.`) viết như một dòng cuối của `noi_dung`. Văn bản phải kết thúc bằng `./.`
+
+### Phụ lục và viện dẫn
+
+- Mỗi phần tử của `phu_luc` là một phụ lục: `noi_dung` theo đúng cú pháp trên, `"ngang": true` nếu cả phụ lục nằm ngang. Máy tự ghi "Phụ lục I, II…" (chỉ đánh số khi có từ hai phụ lục), dòng "(Kèm theo …)" và đánh số trang riêng; muốn ghi khác thì thêm `kem_theo`.
+- Nội dung văn bản phải có câu dẫn tới phụ lục ("… theo Phụ lục kèm theo").
+- Viện dẫn lần đầu ghi đủ loại, số ký hiệu, ngày, cơ quan, trích yếu; lần sau chỉ ghi loại và số, ký hiệu. `soanthao kiem-tra` cảnh báo chỗ thiếu hoặc lặp.
 
 ## Kết luận giám định tư pháp
 
