@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{HoSoCoQuan, Khoi, LoaiVanBan, Loi, NguoiKy, Spec, TrinhBay};
+use crate::{HoSoCoQuan, Khoi, LoaiVanBan, Loi, NguoiKy, PhuLuc, Spec, TrinhBay};
 
 /// Văn bản đã ghép spec với hồ sơ cơ quan: mọi trường đều có giá trị.
 #[derive(Debug, Clone, PartialEq)]
@@ -27,6 +27,9 @@ pub struct VanBanDay {
     pub noi_dung: Vec<Khoi>,
     pub noi_nhan: Vec<String>,
     pub ky: NguoiKy,
+    pub phu_luc: Vec<PhuLuc>,
+    /// Dòng "(Kèm theo …)" dùng chung cho các phụ lục.
+    pub kem_theo: String,
     /// Tên cơ quan in hoa đầy đủ (phần đầu kết luận giám định).
     pub co_quan_kl: Vec<String>,
     /// Tiêu đề phần xác nhận của cơ quan (kết luận giám định).
@@ -56,6 +59,8 @@ impl VanBanDay {
             co_quan_kl: spec.co_quan_kl.clone().unwrap_or_else(|| ho_so.co_quan_kl.clone()),
             tieu_de_xac_nhan: spec.tieu_de_xac_nhan.clone().unwrap_or_else(|| ho_so.tieu_de_xac_nhan()),
             trinh_bay: spec.trinh_bay()?,
+            phu_luc: spec.phu_luc.clone().unwrap_or_default(),
+            kem_theo: kem_theo(&spec, ho_so, ten_loai.as_ref()),
             ten_loai,
             ky,
             spec,
@@ -143,6 +148,56 @@ pub fn noi_nhan(spec: &Spec) -> Vec<String> {
             x
         })
         .collect()
+}
+
+/// Chữ số La Mã (1 → "I").
+pub fn so_la_ma(mut n: usize) -> String {
+    const BAC: [(usize, &str); 9] =
+        [(100, "C"), (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")];
+    let mut s = String::new();
+    for (gia_tri, chu) in BAC {
+        while n >= gia_tri {
+            s.push_str(chu);
+            n -= gia_tri;
+        }
+    }
+    s
+}
+
+/// "Phụ lục" nếu chỉ có một; từ hai phụ lục trở lên đánh số La Mã: "Phụ lục I", "Phụ lục II"…
+pub fn nhan_phu_luc(thu_tu: usize, tong: usize) -> String {
+    if tong > 1 { format!("Phụ lục {}", so_la_ma(thu_tu)) } else { "Phụ lục".into() }
+}
+
+/// "(Kèm theo Quyết định số 12/QĐ-SY ngày 05 tháng 01 năm 2027 của Sở Y tỉnh X)";
+/// phần chưa có (số, ngày) để "…" cho văn thư điền.
+pub fn kem_theo(spec: &Spec, ho_so: &HoSoCoQuan, ten_loai: Option<&(String, String)>) -> String {
+    let ten = match ten_loai {
+        None => "Công văn".to_string(),
+        Some((t, _)) => {
+            let thuong = t.to_lowercase();
+            let mut c = thuong.chars();
+            c.next().map(|d| d.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
+        }
+    };
+    let so = if spec.loai.la_giam_dinh() {
+        String::new()
+    } else {
+        let skh = so_ky_hieu(spec, ho_so, ten_loai);
+        let skh = skh.trim_start_matches("Số:").trim();
+        format!(" số {}{skh}", if skh.starts_with('/') { "…" } else { "" })
+    };
+    let dd = spec.dia_danh.as_deref().unwrap_or(&ho_so.dia_danh);
+    let ngay = dia_danh_ngay_thang(spec, ho_so);
+    let ngay = ngay.strip_prefix(dd).unwrap_or(&ngay).trim_start_matches([',', ' ']);
+    let ngay = ngay.split_whitespace().collect::<Vec<_>>().join(" ");
+    let ngay = ngay.replace("ngày tháng", "ngày … tháng").replace("tháng năm", "tháng … năm");
+    let co_quan = match &spec.co_quan {
+        Some(cq) if *cq != ho_so.co_quan => cq.join(" "),
+        _ => ho_so.ten_day_du.clone(),
+    };
+    let cua = if co_quan.trim().is_empty() { String::new() } else { format!(" của {}", co_quan.trim()) };
+    format!("(Kèm theo {ten}{so} {ngay}{cua})")
 }
 
 /// Kiểu một dòng trong `noi_dung` (cú pháp ghi trong SKILL.md).
@@ -254,6 +309,27 @@ mod tests {
         assert_eq!(sk(r#"{"loai":"to_trinh","don_vi_soan":"VP","ky_hieu_kem_don_vi":true}"#), "Số:          /TTr-SY-VP");
         assert_eq!(sk(r#"{"so":"12","so_ky_hieu":"SY-P1"}"#), "Số: 12/SY-P1");
         assert_eq!(sk(r#"{"ten_loai":"quy định","ky_hieu_loai":"QyĐ"}"#), "Số:          /QyĐ-SY");
+    }
+
+    #[test]
+    fn phu_luc_danh_so_va_kem_theo() {
+        let la_ma: Vec<_> = [1, 4, 9, 14, 40].into_iter().map(so_la_ma).collect();
+        assert_eq!(la_ma, ["I", "IV", "IX", "XIV", "XL"]);
+        assert_eq!(nhan_phu_luc(1, 1), "Phụ lục");
+        assert_eq!(nhan_phu_luc(2, 3), "Phụ lục II");
+        let hs = HoSoCoQuan::mau();
+        let kt = |j: &str| {
+            let s = spec(j);
+            kem_theo(&s, &hs, ten_loai(&s).as_ref())
+        };
+        assert_eq!(
+            kt(r#"{"loai":"ke_hoach","so":"12","ngay":"5/1/2027"}"#),
+            "(Kèm theo Kế hoạch số 12/KH-SY ngày 05 tháng 01 năm 2027 của Sở Y tỉnh X)"
+        );
+        assert_eq!(
+            kt(r#"{"don_vi_soan":"VP","nam":2027}"#),
+            "(Kèm theo Công văn số …/SY-VP ngày … tháng … năm 2027 của Sở Y tỉnh X)"
+        );
     }
 
     #[test]

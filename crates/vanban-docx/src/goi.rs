@@ -6,7 +6,7 @@ use std::io::{Cursor, Write};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
-use crate::mo_hinh::{ghi_bang, ghi_doan, thoat, twips_cm, PhanTu, Than, PHONG};
+use crate::mo_hinh::{ghi_bang, ghi_doan, thoat, twips_cm, PhanTrang, PhanTu, Than, PHONG};
 use crate::LoiDocx;
 
 const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -30,6 +30,24 @@ pub struct Trang {
     pub tieu_de: String,
 }
 
+fn ghi_phan(x: &mut String, p: PhanTrang, trang: &Trang) {
+    let (rong, cao, huong) = if p.ngang { (29.7, 21.0, r#" w:orient="landscape""#) } else { (21.0, 29.7, "") };
+    let _ = write!(
+        x,
+        r#"<w:sectPr><w:headerReference w:type="default" r:id="rIdHeader1"/><w:pgSz w:w="{}" w:h="{}"{huong}/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="0"/>{}<w:cols w:space="720"/>{}<w:docGrid w:linePitch="360"/></w:sectPr>"#,
+        twips_cm(rong),
+        twips_cm(cao),
+        twips_cm(trang.le_tren),
+        twips_cm(trang.le_phai),
+        twips_cm(trang.le_duoi),
+        twips_cm(trang.le_trai),
+        twips_cm(trang.dau_trang),
+        twips_cm(trang.chan_trang),
+        if p.phu_luc && p.trang_dau { r#"<w:pgNumType w:start="1"/>"# } else { "" },
+        if p.trang_dau { "<w:titlePg/>" } else { "" },
+    );
+}
+
 fn document_xml(than: &Than, trang: &Trang) -> String {
     let mut x = String::with_capacity(64 * 1024);
     let _ = write!(x, r#"{DAU_XML}<w:document xmlns:w="{W}" xmlns:r="{R}"><w:body>"#);
@@ -37,20 +55,14 @@ fn document_xml(than: &Than, trang: &Trang) -> String {
         match p {
             PhanTu::Doan(d) => ghi_doan(&mut x, d),
             PhanTu::Bang(b) => ghi_bang(&mut x, b),
+            PhanTu::HetPhan(p) => {
+                x.push_str(r#"<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>"#);
+                ghi_phan(&mut x, *p, trang);
+                x.push_str("</w:pPr></w:p>");
+            }
         }
     }
-    let _ = write!(
-        x,
-        r#"<w:sectPr><w:headerReference w:type="default" r:id="rIdHeader1"/><w:pgSz w:w="{}" w:h="{}"/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="0"/><w:cols w:space="720"/><w:titlePg/><w:docGrid w:linePitch="360"/></w:sectPr>"#,
-        twips_cm(21.0),
-        twips_cm(29.7),
-        twips_cm(trang.le_tren),
-        twips_cm(trang.le_phai),
-        twips_cm(trang.le_duoi),
-        twips_cm(trang.le_trai),
-        twips_cm(trang.dau_trang),
-        twips_cm(trang.chan_trang),
-    );
+    ghi_phan(&mut x, than.phan, trang);
     x.push_str("</w:body></w:document>");
     x
 }

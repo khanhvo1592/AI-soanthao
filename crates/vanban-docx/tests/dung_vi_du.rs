@@ -49,6 +49,51 @@ fn dung_moi_vi_du() {
     }
 }
 
+fn dung(json: &str) -> String {
+    let vb = VanBanDay::tu_spec(Spec::tu_json(json).unwrap(), &HoSoCoQuan::mau()).unwrap();
+    doc_phan(&vanban_docx::tao_docx(&vb).unwrap(), "word/document.xml")
+}
+
+/// Các phần theo thứ tự: (ngang, đánh số lại từ 1, ẩn số trang đầu).
+fn cac_phan(doc: &str) -> Vec<(bool, bool, bool)> {
+    doc.split("<w:sectPr>")
+        .skip(1)
+        .map(|s| s.split("</w:sectPr>").next().unwrap())
+        .map(|s| (s.contains("landscape"), s.contains(r#"w:start="1""#), s.contains("titlePg")))
+        .collect()
+}
+
+#[test]
+fn bang_ngang_nam_tren_trang_ngang_rieng() {
+    let doc = dung(r###"{"noi_dung":["Mở đầu.","## 1. Số liệu",{"bang":[["A","B"],["1","2"]],"do_rong":[4,12],"ngang":true},"Kết thúc./."]}"###);
+    assert_eq!(cac_phan(&doc), [(false, false, true), (true, false, false), (false, false, false)]);
+    // đề mục đi cùng bảng, cột giãn kín 24,7 cm
+    let giua = doc.split("</w:sectPr>").nth(1).unwrap();
+    assert!(giua.contains("1. Số liệu") && !giua.contains("Mở đầu"));
+    assert!(giua.contains("<w:tblHeader/>"));
+    assert!(giua.contains(r#"<w:tcW w:w="3501""#) && giua.contains(r#"<w:tcW w:w="10502""#), "{giua}");
+}
+
+#[test]
+fn chu_ky_khong_dung_le_sau_bang_ngang() {
+    let doc = dung(r#"{"noi_dung":["Mở đầu.",{"bang":[["A"],["1"]],"ngang":true}]}"#);
+    assert_eq!(cac_phan(&doc), [(false, false, true), (true, false, false)]);
+}
+
+#[test]
+fn phu_luc_danh_so_trang_rieng() {
+    let doc = dung(
+        r#"{"loai":"ke_hoach","nam":2027,"noi_dung":["Theo Phụ lục kèm theo./."],"phu_luc":[
+            {"ten":"Danh sách lớp","noi_dung":["Nội dung một.",{"bang":[["A"],["1"]],"ngang":true}]},
+            {"ten":"Biểu tổng hợp","ngang":true,"noi_dung":[{"bang":[["A"],["1"]]}]}]}"#,
+    );
+    assert_eq!(cac_phan(&doc), [(false, false, true), (false, true, true), (true, false, false), (true, true, true)]);
+    for chu in ["Phụ lục I<", "Phụ lục II<", "DANH SÁCH LỚP", "(Kèm theo Kế hoạch số …/KH-SY ngày … tháng … năm 2027 của Sở Y tỉnh X)"] {
+        assert!(doc.contains(chu), "thiếu {chu}");
+    }
+    assert!(doc.find("Nơi nhận:").unwrap() < doc.find("Phụ lục I<").unwrap());
+}
+
 #[test]
 fn cung_dau_vao_cung_ket_qua() {
     for (ten, vb) in vi_du() {

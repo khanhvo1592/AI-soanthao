@@ -6,6 +6,8 @@ mod docx;
 mod kiem_tra;
 mod loi;
 mod so_sanh;
+mod phu_luc;
+mod vien_dan;
 mod xml;
 
 pub use docx::{doc_file, CanLe, DoanChu, DoanVan, TaiLieu};

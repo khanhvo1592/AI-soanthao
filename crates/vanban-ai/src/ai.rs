@@ -19,8 +19,9 @@ const CU_PHAP: &str = r####"Cú pháp từng phần tử của "noi_dung" (mản
 - "## 1. Tiêu đề mục" = mục in đậm; "### a) …" = tiểu mục đậm nghiêng; "# I. …" = tiêu đề lớn
 - "> (Đính kèm …)" = dòng căn giữa in nghiêng
 - trong câu có thể dùng **đậm**, *nghiêng*
-- bảng: {"bang": [["STT","Nội dung","Ghi chú"],["1","…","…"]], "do_rong": [1.5, 11, 3.5]}
+- bảng: {"bang": [["STT","Nội dung","Ghi chú"],["1","…","…"]], "do_rong": [1.5, 11, 3.5]}; bảng rộng (từ 7 cột) thêm "ngang": true để đặt trên trang giấy ngang
 - quyết định: các điều viết "Điều 1. …"
+- viện dẫn văn bản: lần đầu ghi đủ tên loại, số ký hiệu, ngày ban hành, cơ quan ban hành, trích yếu; các lần sau chỉ ghi tên loại và số, ký hiệu; luật, pháp lệnh chỉ ghi tên
 - đoạn cuối kết thúc bằng "./." (vd "… để biết, phối hợp./." hoặc "Trân trọng./.")"####;
 
 fn ten_loai(loai: &str) -> &str {
@@ -203,6 +204,7 @@ pub fn soan(dd: &DuongDan, hs: &HoSoCoQuan, loai: &str, yeu_cau: &str, tai_lieu:
                 "noi_dung": spec.get("noi_dung"),
                 "noi_nhan": spec.get("noi_nhan"),
                 "ky": spec.get("ky"),
+                "phu_luc": spec.get("phu_luc"),
             });
             hien = format!("\n# BẢN NHÁP HIỆN CÓ (giữ thông tin đúng, cải thiện theo yêu cầu)\n{}", serde_json::to_string_pretty(&gon)?);
         }
@@ -220,6 +222,7 @@ pub fn soan(dd: &DuongDan, hs: &HoSoCoQuan, loai: &str, yeu_cau: &str, tai_lieu:
 \"noi_dung\": mảng theo cú pháp bên dưới,\n\
 \"noi_nhan\": mảng chuỗi (vd [\"Như trên;\", \"Lưu: VT, TTBCXB.\"]),\n\
 \"ky\": {{\"quyen_han\": \"KT. GIÁM ĐỐC\", \"chuc_vu\": \"PHÓ GIÁM ĐỐC\", \"ho_ten\": \"…\"}},\n\
+\"phu_luc\": mảng phụ lục, chỉ khi yêu cầu có phụ lục hoặc bảng, danh sách dài không tiện để trong nội dung; mỗi phụ lục {{\"ten\": \"Tên phụ lục\", \"ngang\": false, \"noi_dung\": [như \"noi_dung\"]}}; không tự ghi số thứ tự hay dòng \"Kèm theo\"; trong \"noi_dung\" của văn bản phải có câu dẫn tới phụ lục,\n\
 \"ghi_chu\": mảng các điểm người dùng cần kiểm tra/điền (số hiệu chưa rõ, giả định đã dùng…).\n\n\
 {CU_PHAP}",
         trich = if loai == "cong_van" { "bắt đầu bằng \"V/v \"" } else { "dòng tên văn bản sau tên loại, có thể có \\n để ngắt dòng" },
@@ -295,10 +298,11 @@ pub fn ra_soat(dd: &DuongDan, hs: &HoSoCoQuan, spec: &Value) -> Result<Value, Lo
         "noi_dung": spec.get("noi_dung"),
         "noi_nhan": spec.get("noi_nhan"),
         "ky": spec.get("ky"),
+        "phu_luc": spec.get("phu_luc"),
     });
     let prompt = format!(
         "# VĂN BẢN MẪU CỦA SỞ\n{}\n\n\
-# VĂN BẢN CẦN RÀ SOÁT (dạng JSON; \"noi_dung\" là danh sách đoạn, đánh số từ 1)\n{}\n\n\
+# VĂN BẢN CẦN RÀ SOÁT (dạng JSON; \"noi_dung\" là danh sách đoạn, đánh số từ 1; \"phu_luc\" là các phụ lục, khi nêu vấn đề ở đó thì \"doan\" là null)\n{}\n\n\
 # NHIỆM VỤ\nRà soát văn phong, câu chữ, logic, căn cứ, chính tả, cách viết hoa, ngày tháng, sự thống nhất so với văn phong Sở và quy ước.\n\
 Không rà lỗi trình bày (font, lề) vì máy đã lo. Chỉ nêu vấn đề thật, tối đa 12 mục, quan trọng trước.\n\
 Chỉ trả về JSON: {{\"danh_gia\": \"1-2 câu nhận xét chung\", \"van_de\": [{{\"vi_tri\": \"Đoạn 2 / Trích yếu / Nơi nhận…\",\n\

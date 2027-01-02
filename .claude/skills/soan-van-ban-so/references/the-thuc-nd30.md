@@ -41,9 +41,11 @@
 ## Ký hiệu văn bản
 - Văn bản có tên loại: `Số: …/<tên loại viết tắt>-<cơ quan>` → `/QĐ-SVHTTDL`, `/TTr-SVHTTDL`, `/KH-SVHTTDL`, `/BC-SVHTTDL`, `/TB-SVHTTDL`.
 - Công văn: `Số: …/<cơ quan>-<đơn vị soạn thảo>` → `/SVHTTDL-TTBCXB`, `/SVHTTDL-VP`.
-- Viết tắt tên loại (Phụ lục III NĐ 30): Nghị quyết NQ, Quyết định QĐ, Chỉ thị CT, Quy chế QC, Quy định QyĐ, Thông cáo TC, Thông báo TB, Hướng dẫn HD, Chương trình CTr, Kế hoạch KH, Phương án PA, Đề án ĐA, Dự án DA, Báo cáo BC, Biên bản BB, Tờ trình TTr, Hợp đồng HĐ, Công điện CĐ, Bản ghi nhớ GN, Bản thỏa thuận TTh, Giấy ủy quyền GUQ, Giấy mời GM, Giấy giới thiệu GGT, Giấy nghỉ phép GNP, Phiếu gửi PG, Phiếu chuyển PC, Phiếu báo PB.
+- Viết tắt tên loại (Phụ lục III NĐ 30): Nghị quyết NQ, Quyết định QĐ, Chỉ thị CT, Quy chế QC, Quy định QyĐ, Thông cáo TC, Thông báo TB, Hướng dẫn HD, Chương trình CTr, Kế hoạch KH, Phương án PA, Đề án ĐA, Dự án DA, Báo cáo BC, Biên bản BB, Tờ trình TTr, Hợp đồng HĐ, Công điện CĐ, Bản ghi nhớ BGN, Bản thỏa thuận BTT, Giấy ủy quyền GUQ, Giấy mời GM, Giấy giới thiệu GGT, Giấy nghỉ phép GNP, Phiếu gửi PG, Phiếu chuyển PC, Phiếu báo PB.
 
 ## Khác
 - Dấu chỉ mức độ khẩn (`KHẨN`, `THƯỢNG KHẨN`, `HỎA TỐC`): IN HOA đậm, cỡ 13–14, trong khung viền đơn, dưới Số/ký hiệu.
-- Phụ lục: từ "Phụ lục" + số La Mã đậm căn giữa; tên phụ lục IN HOA đậm; dòng "(Kèm theo … số …/… ngày … của …)" nghiêng.
+- Phụ lục: từ "Phụ lục" + số La Mã (khi có từ hai phụ lục) chữ in thường, đậm, cỡ 14, căn giữa; tên phụ lục IN HOA đậm; dòng "(Kèm theo … số …/… ngày … của …)" nghiêng, dưới tên phụ lục. Trong văn bản phải có chỉ dẫn về phụ lục. Số trang đánh riêng theo từng phụ lục.
+- Trang ngang: văn bản có bảng, biểu không tách thành phụ lục riêng thì được trình bày theo chiều rộng khổ A4.
+- Viện dẫn: lần đầu ghi đủ tên loại, số, ký hiệu, thời gian ban hành, cơ quan ban hành, trích yếu (luật, pháp lệnh chỉ ghi tên loại và tên); các lần sau chỉ ghi tên loại và số, ký hiệu.
 - Chữ viết hoa theo Phụ lục II NĐ 30: viết hoa chữ cái đầu tên cơ quan (`Ủy ban nhân dân thành phố Cần Thơ`, `Sở Văn hóa, Thể thao và Du lịch`), tên loại văn bản khi viện dẫn (`Nghị định số …`, `Quyết định số …`), `Điều 5`, `khoản 2`, `điểm a`.

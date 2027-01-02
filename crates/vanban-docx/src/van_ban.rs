@@ -5,11 +5,11 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
-use vanban_core::the_thuc::{phan_loai_dong, Dong};
+use vanban_core::the_thuc::{nhan_phu_luc, phan_loai_dong, Dong};
 use vanban_core::{Khoi, LoaiVanBan, TrinhBay, VanBanDay};
 
 use crate::goi::Trang;
-use crate::mo_hinh::{Bang, CanLe, Hang, KieuBang, Than};
+use crate::mo_hinh::{Bang, CanLe, Hang, KieuBang, PhanTrang, PhanTu, Than};
 use crate::{doan_nhan_manh, doan_rong, duong_ke, para, Kieu};
 
 const C: CanLe = CanLe::Giua;
@@ -47,10 +47,13 @@ pub(crate) fn dung(vb: &VanBanDay) -> (Than, Trang) {
             than.them(para(x, tb.co_chu, false, false, base));
         }
     }
-    noi_dung(&mut than, &vb.noi_dung, tb, cw, vb.loai);
+    noi_dung(&mut than, &vb.noi_dung, tb, vb.loai, false);
     if let Some(ket) = vb.spec.ket.as_deref().filter(|k| !k.is_empty()) {
+        than.xoay(false);
         than.them(para(ket, tb.co_chu, false, false, Kieu::can(J).truoc(tb.cach_doan_truoc).thut(tb.thut_dau_dong)));
     }
+    // Kết thúc bằng bảng ngang thì chữ ký nằm luôn trên trang ngang, không đứng lẻ một trang
+    let cw = be_rong(tb, than.phan.ngang);
     chu_ky(&mut than, vb, cw);
 
     let trang = Trang {
@@ -65,6 +68,39 @@ pub(crate) fn dung(vb: &VanBanDay) -> (Than, Trang) {
         tieu_de: vb.trich_yeu.chars().take(200).collect(),
     };
     (than, trang)
+}
+
+/// Các phụ lục sau phần chữ ký: mỗi phụ lục một phần riêng, đánh số trang lại từ 1.
+pub(crate) fn phu_luc(than: &mut Than, vb: &VanBanDay) {
+    let tong = vb.phu_luc.len();
+    for (i, pl) in vb.phu_luc.iter().enumerate() {
+        than.sang_phan(PhanTrang { ngang: pl.ngang, phu_luc: true, trang_dau: true });
+        let giua = Kieu::can(C).giu();
+        than.them(para(&nhan_phu_luc(i + 1, tong), 14.0, true, false, giua));
+        for dong in pl.ten.split('\n').map(str::trim).filter(|d| !d.is_empty()) {
+            than.them(para(&dong.to_uppercase(), 14.0, true, false, giua));
+        }
+        let kem = pl.kem_theo.as_deref().filter(|k| !k.trim().is_empty()).unwrap_or(&vb.kem_theo);
+        than.them(para(kem, 14.0, false, true, Kieu::can(C).sau(12.0)));
+        noi_dung(than, &pl.noi_dung, &vb.trinh_bay, vb.loai, pl.ngang);
+    }
+}
+
+/// Bề rộng vùng chữ (cm).
+fn be_rong(tb: &TrinhBay, ngang: bool) -> f64 {
+    (if ngang { 29.7 } else { 21.0 }) - tb.le.trai - tb.le.phai
+}
+
+/// Khối đầu danh sách có phải nằm trên trang ngang: bảng ngang, hoặc đề mục đứng ngay trước nó.
+pub(crate) fn can_ngang(khoi: &[Khoi]) -> bool {
+    for k in khoi {
+        match k {
+            Khoi::Bang(b) => return b.ngang == Some(true),
+            Khoi::Dong(s) if s.starts_with('#') || s.trim().is_empty() => {}
+            _ => return false,
+        }
+    }
+    false
 }
 
 pub(crate) fn kieu_noi_dung(tb: &TrinhBay) -> Kieu {
@@ -137,13 +173,15 @@ fn kinh_gui(than: &mut Than, ds: &[String], cw: f64, tren: f64, duoi: f64) {
     }
 }
 
-fn noi_dung(than: &mut Than, khoi: &[Khoi], tb: &TrinhBay, cw: f64, loai: LoaiVanBan) {
+/// `nen_ngang`: cả phần đang ở khổ ngang (phụ lục ngang).
+fn noi_dung(than: &mut Than, khoi: &[Khoi], tb: &TrinhBay, loai: LoaiVanBan, nen_ngang: bool) {
     let sz = tb.co_chu;
     let base = kieu_noi_dung(tb);
     let giua = Kieu { can_le: Some(C), thut: Some(0.0), ..base };
-    for k in khoi {
+    for (i, k) in khoi.iter().enumerate() {
+        than.xoay(nen_ngang || can_ngang(&khoi[i..]));
         match k {
-            Khoi::Bang(b) => bang_so_lieu(than, b, cw, tb),
+            Khoi::Bang(b) => bang_so_lieu(than, b, tb),
             Khoi::CanCu { can_cu } => {
                 for x in can_cu {
                     than.them(para(x, sz, false, true, base));
@@ -174,22 +212,31 @@ fn noi_dung(than: &mut Than, khoi: &[Khoi], tb: &TrinhBay, cw: f64, loai: LoaiVa
 static SO_TT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\d+\.?$").unwrap());
 
 /// Bảng kẻ ô: hàng đầu đậm căn giữa; cột đầu là số thứ tự thì căn giữa.
-pub(crate) fn bang_so_lieu(than: &mut Than, b: &vanban_core::Bang, cw: f64, tb: &TrinhBay) {
+pub(crate) fn bang_so_lieu(than: &mut Than, b: &vanban_core::Bang, tb: &TrinhBay) {
+    let ngang = than.phan.ngang;
+    let cw = be_rong(tb, ngang);
     let ncol = b.bang.iter().map(Vec::len).max().unwrap_or(0);
     if ncol == 0 {
         return;
     }
-    let rong: Vec<f64> = match &b.do_rong {
+    let mut rong: Vec<f64> = match &b.do_rong {
         Some(r) if !r.is_empty() => (0..ncol).map(|j| r.get(j).copied().unwrap_or(cw / ncol as f64)).collect(),
         _ => vec![cw / ncol as f64; ncol],
     };
+    let tong: f64 = rong.iter().sum();
+    if ngang && tong > 0.0 {
+        // độ rộng cột nhập theo trang dọc: giãn đều cho kín trang ngang
+        rong.iter_mut().for_each(|r| *r *= cw / tong);
+    }
     // python-docx chia đều chiều rộng vùng chữ cho lưới cột (EMU → twips)
-    let vung_emu = (21.0f64 * 360_000.0).trunc() - (tb.le.trai * 360_000.0).trunc() - (tb.le.phai * 360_000.0).trunc();
+    let kho = if ngang { 29.7f64 } else { 21.0 };
+    let vung_emu = (kho * 360_000.0).trunc() - (tb.le.trai * 360_000.0).trunc() - (tb.le.phai * 360_000.0).trunc();
     let cot_emu = (vung_emu / ncol as f64).trunc();
     let cot_luoi = vec![(cot_emu / 635.0).round_ties_even() as i64; ncol];
 
     match b.tieu_de.as_deref().filter(|t| !t.is_empty()) {
         Some(t) => than.them(para(t, 14.0, true, false, Kieu::can(C).truoc(6.0).sau(6.0))),
+        None if matches!(than.phan_tu.last(), Some(PhanTu::HetPhan(_))) => {}
         None => than.them(doan_rong(Kieu::default())),
     }
     let sz = b.co_chu.unwrap_or(13.0);
@@ -208,6 +255,7 @@ pub(crate) fn bang_so_lieu(than: &mut Than, b: &vanban_core::Bang, cw: f64, tb: 
                 })
                 .collect(),
             khong_tach: false,
+            lap_lai: i == 0 && co_tieu_de && (ngang || than.phan.phu_luc),
         })
         .collect();
     than.them_bang(Bang { kieu: KieuBang::Luoi { cot_luoi }, rong, hang });

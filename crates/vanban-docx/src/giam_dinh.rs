@@ -5,7 +5,7 @@ use vanban_core::{Khoi, LoaiVanBan, MotHoacNhieu, VanBanDay};
 
 use crate::goi::Trang;
 use crate::mo_hinh::{Bang, CanLe, Than};
-use crate::van_ban::bang_so_lieu;
+use crate::van_ban::{bang_so_lieu, can_ngang};
 use crate::{doan_nhan_manh, doan_rong, duong_ke, para, Kieu};
 
 const C: CanLe = CanLe::Giua;
@@ -52,10 +52,11 @@ pub(crate) fn dung(vb: &VanBanDay) -> (Than, Trang) {
 
     // Nội dung: "## "/"# " = mục đậm, "### " = đậm nghiêng, "!! " = kết luận đậm gạch chân
     let base = Kieu::can(J).truoc(3.0).sau(3.0).thut(1.0).gian(tb.gian_dong_kl);
-    for k in &vb.noi_dung {
+    for (i, k) in vb.noi_dung.iter().enumerate() {
+        than.xoay(can_ngang(&vb.noi_dung[i..]));
         let x = match k {
             Khoi::Bang(b) => {
-                bang_so_lieu(&mut than, b, cw, tb);
+                bang_so_lieu(&mut than, b, tb);
                 continue;
             }
             Khoi::CanCu { can_cu } => {
@@ -84,6 +85,7 @@ pub(crate) fn dung(vb: &VanBanDay) -> (Than, Trang) {
             than.them(para(x, 14.0, false, false, base));
         }
     }
+    than.xoay(false);
     // Đoạn chốt cuối đi cùng khối chữ ký
     than.giu_doan_cuoi_voi_sau();
 

@@ -34,7 +34,8 @@ pub enum LoiDocx {
 
 /// Dựng văn bản, trả về nội dung file .docx.
 pub fn tao_docx(vb: &VanBanDay) -> Result<Vec<u8>, LoiDocx> {
-    let (than, trang) = if vb.loai.la_giam_dinh() { giam_dinh::dung(vb) } else { van_ban::dung(vb) };
+    let (mut than, trang) = if vb.loai.la_giam_dinh() { giam_dinh::dung(vb) } else { van_ban::dung(vb) };
+    van_ban::phu_luc(&mut than, vb);
     goi::dong_goi(&than, &trang)
 }
 

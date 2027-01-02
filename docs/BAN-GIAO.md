@@ -1,6 +1,6 @@
 # Bàn giao: ứng dụng soạn thảo văn bản hành chính
 
-Tài liệu để người hoặc AI khác đọc là viết tiếp được. Cập nhật lần cuối: 22/12/2026.
+Tài liệu để người hoặc AI khác đọc là viết tiếp được. Cập nhật lần cuối: 01/01/2027.
 
 **Đọc mục 6 (dữ liệu riêng) trước khi đụng vào bất cứ thứ gì.**
 
@@ -110,6 +110,10 @@ Kho là **công khai**. Thư mục làm việc trên máy người dùng có d�
 - Đoạn có chữ cuối cùng của thân văn bản luôn `keepNext` để khối chữ ký không nằm lẻ một trang.
 - Cùng đầu vào cho ra cùng byte (có phép thử).
 - Gắn `lang vi-VN`.
+- Phụ lục (`phu_luc` trong spec): mỗi phụ lục một section sau chữ ký, số trang đánh lại từ 1, trang đầu không hiện số; đánh số La Mã khi có từ hai phụ lục; dòng "(Kèm theo …)" ghép ở `the_thuc::kem_theo` (giao diện có bản JS `kemTheo`, sửa thì sửa cả hai).
+- Trang ngang (`"ngang": true` ở bảng hoặc phụ lục): section ngang riêng, số trang chạy tiếp, đề mục ngay trước đi cùng bảng, cột giãn kín trang. Bảng ngang ở cuối văn bản thì chữ ký nằm luôn trên trang ngang.
+
+**Kiểm tra (`vanban-kiemtra`):** `phu_luc.rs` rà phụ lục, `vien_dan.rs` rà viện dẫn (lần đầu đủ thành phần, lần sau chỉ loại và số ký hiệu; luật, pháp lệnh chỉ ghi tên). Viện dẫn chỉ là cảnh báo vì dò bằng mẫu chữ, có thể nhầm; bỏ qua với kết luận giám định.
 
 **Gộp spec với hồ sơ:** spec ghi rõ thì spec thắng; thiếu thì lấy hồ sơ (`VanBanDay::tu_spec`). Dòng thẩm quyền quyết định = `thu_truong` + `co_quan_kl`; tiêu đề xác nhận giám định = "XÁC NHẬN CỦA " + `co_quan_kl`.
 
@@ -117,4 +121,5 @@ Kho là **công khai**. Thư mục làm việc trên máy người dùng có d�
 
 1. **GĐ 3 — nhiều nhà cung cấp AI**: trait chung; Ollama + chuẩn OpenAI; Gemini; JSON có schema, sai thì hỏi lại tối đa 2 lần; khóa API lưu Windows Credential Manager (`keyring`); che dữ liệu cá nhân trước khi gửi; cảnh báo văn bản Mật. So sánh văn bản đã có trên CLI và giao diện.
 2. GĐ 4: GitHub Actions dựng bộ cài trên `windows-latest`, Releases, tự cập nhật, README tiếng Việt, chốt giấy phép.
-3. GĐ 5: đủ loại văn bản NĐ 30, văn bản Đảng HD 36, kho căn cứ pháp lý.
+3. Chú thích cuối trang (footnote): người dùng cần, NĐ 30 không quy định (chỉ văn bản hợp nhất dùng), chưa làm.
+4. GĐ 5: đủ loại văn bản NĐ 30, văn bản Đảng HD 36, kho căn cứ pháp lý.
