@@ -43,6 +43,10 @@ vi.MoUngDung=Mở Soạn thảo văn bản
 [Tasks]
 Name: "desktopicon"; Description: "{cm:TaoBieuTuong}"; GroupDescription: "Biểu tượng:"
 
+; Nâng cấp từ bản Python 1.x: dọn thư viện cũ, chỉ khi đúng là thư mục của PyInstaller.
+[InstallDelete]
+Type: filesandordirs; Name: "{app}\_internal"; Check: LaBanPythonCu
+
 [Files]
 Source: "dist\SoanThaoVanBan\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
@@ -55,3 +59,9 @@ Name: "{autodesktop}\Soạn thảo văn bản"; Filename: "{app}\SoanThaoVanBan.
 Filename: "{app}\SoanThaoVanBan.exe"; Description: "{cm:MoUngDung}"; Flags: nowait postinstall skipifsilent
 
 ; Dữ liệu người dùng (Documents\SoanThaoVanBan) được giữ lại khi gỡ cài đặt.
+
+[Code]
+function LaBanPythonCu: Boolean;
+begin
+  Result := FileExists(ExpandConstant('{app}\_internal\base_library.zip'));
+end;
