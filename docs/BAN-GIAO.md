@@ -116,6 +116,11 @@ Kho là **công khai**. Thư mục làm việc trên máy người dùng có d�
 
 **Kiểm tra (`vanban-kiemtra`):** `phu_luc.rs` rà phụ lục, `vien_dan.rs` rà viện dẫn (lần đầu đủ thành phần, lần sau chỉ loại và số ký hiệu; luật, pháp lệnh chỉ ghi tên). Viện dẫn chỉ là cảnh báo vì dò bằng mẫu chữ, có thể nhầm; bỏ qua với kết luận giám định.
 
+**Giao diện và lệnh (`app/`):**
+- `goi_api` chạy ở luồng riêng (`spawn_blocking`), không giữ luồng vẽ cửa sổ. Lệnh chờ lâu (Word, AI, hộp thoại) không giữ khóa `du_lieu`; `xem-word` nhớ ảnh lần gần nhất nếu .docx không đổi. Kiểm tra thể thức (`/api/kiem-tra`) không dùng Word.
+- `vanban-word`: mỗi lúc một bản Word, đóng ở luồng nền; chương trình gọi `cho_word_dong()` trước khi thoát.
+- Hoàn tác, làm lại dùng lịch sử riêng (`LS` trong `index.html`), không dùng `execCommand("undo")`. Mã nào sửa trang hoặc `S` phải gọi `daSua()` sau khi sửa xong thì mới thành một bước hoàn tác.
+
 **Gộp spec với hồ sơ:** spec ghi rõ thì spec thắng; thiếu thì lấy hồ sơ (`VanBanDay::tu_spec`). Dòng thẩm quyền quyết định = `thu_truong` + `co_quan_kl`; tiêu đề xác nhận giám định = "XÁC NHẬN CỦA " + `co_quan_kl`.
 
 ## 8. Việc tiếp theo (theo thứ tự)

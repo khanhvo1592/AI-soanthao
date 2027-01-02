@@ -1,6 +1,8 @@
 //! Xử lý các yêu cầu giao diện (trước đây là API HTTP của server.py).
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use base64::Engine;
@@ -14,6 +16,20 @@ const PHIEN_BAN: &str = "2.0.0";
 pub struct May {
     dd: DuongDan,
     xem: PathBuf,
+    /// Giữ khi dùng thư mục xem trước; kèm ảnh trang của lần dựng gần nhất.
+    ban_xem: Mutex<Option<BanXem>>,
+    /// Giữ khi đọc, ghi file dữ liệu, để các lệnh chạy song song không ghi chồng nhau.
+    du_lieu: Mutex<()>,
+}
+
+/// Lần dựng bằng Word gần nhất: nội dung .docx không đổi thì dùng lại ảnh, khỏi gọi Word.
+struct BanXem {
+    docx: Vec<u8>,
+    trang: Vec<String>,
+}
+
+fn giu<T>(khoa: &Mutex<T>) -> MutexGuard<'_, T> {
+    khoa.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 impl May {
@@ -26,12 +42,16 @@ impl May {
         dd.khoi_tao().map_err(|e| e.to_string())?;
         let xem = std::env::temp_dir().join("soan_van_ban_xem_truoc");
         std::fs::create_dir_all(&xem).map_err(|e| e.to_string())?;
-        Ok(Self { dd, xem })
+        Ok(Self { dd, xem, ban_xem: Mutex::new(None), du_lieu: Mutex::new(()) })
     }
 
-    pub fn goi(&mut self, url: &str, body: Option<Value>) -> Result<Value, String> {
+    pub fn goi(&self, url: &str, body: Option<Value>) -> Result<Value, String> {
         let (path, query) = tach_url(url);
         let body = body.unwrap_or(Value::Null);
+        // Lệnh chờ lâu (Word, AI, hộp thoại) không giữ khóa dữ liệu, để vẫn lưu và mở được file
+        let cho_lau = path.starts_with("/api/ai/")
+            || matches!(path.as_str(), "/api/xem-word" | "/api/so-sanh" | "/api/chon-thu-muc" | "/api/kiem-tra" | "/api/ping");
+        let _khoa = (!cho_lau).then(|| giu(&self.du_lieu));
         match path.as_str() {
             "/api/ping" => Ok(json!({"app": "SoanThaoVanBan", "phien_ban": PHIEN_BAN})),
             "/api/cau-hinh" if body.is_null() => self.doc_cau_hinh(),
@@ -42,6 +62,7 @@ impl May {
             "/api/luu" => self.luu(&body),
             "/api/xuat" => self.xuat(&body),
             "/api/xem-word" => self.xem_word(&body),
+            "/api/kiem-tra" => self.kiem_tra(&body),
             "/api/mo-word" => self.mo_word(&body),
             "/api/mo-thu-muc" => self.mo_thu_muc(),
             "/api/du-lieu" => self.dat_du_lieu(&body),
@@ -100,6 +121,7 @@ impl May {
     }
 
     fn so_sanh(&self, body: &Value) -> Result<Value, String> {
+        let _khoa = giu(&self.ban_xem);
         let p_phai = self.duong_an_toan(body.get("path").and_then(|x| x.as_str()).or_else(|| body.get("phai").and_then(|x| x.as_str())).unwrap_or(""), true)?;
         let phai_la_word = la_word(&p_phai);
         let (dong_trai, ten_trai) = if let Some(spec) = body.get("spec") {
@@ -236,7 +258,30 @@ impl May {
         Ok(json!({ "docx": docx, "kiem_tra": self.ket_qua_kiem_tra(&docx)? }))
     }
 
+    fn dung_van_ban(&self, body: &Value) -> Result<VanBanDay, String> {
+        let spec = body.get("spec").cloned().unwrap_or(json!({}));
+        let spec = Spec::tu_json(&spec.to_string()).map_err(|e| e.to_string())?;
+        VanBanDay::tu_spec(spec, &self.ho_so()?).map_err(|e| e.to_string())
+    }
+
+    /// Rà thể thức bản đang soạn; không cần tới Word.
+    fn kiem_tra(&self, body: &Value) -> Result<Value, String> {
+        static SO: AtomicU64 = AtomicU64::new(0);
+        let vb = self.dung_van_ban(body)?;
+        let docx = std::env::temp_dir().join(format!("soan_van_ban_kiem_tra_{}_{}.docx", std::process::id(), SO.fetch_add(1, Ordering::Relaxed)));
+        vanban_docx::ghi_file(&vb, &docx).map_err(|e| e.to_string())?;
+        let kq = self.ket_qua_kiem_tra(&docx);
+        let _ = std::fs::remove_file(&docx);
+        Ok(json!({ "kiem_tra": kq? }))
+    }
+
     fn xem_word(&self, body: &Value) -> Result<Value, String> {
+        let vb = self.dung_van_ban(body)?;
+        let noi_dung = vanban_docx::tao_docx(&vb).map_err(|e| e.to_string())?;
+        let mut ban_xem = giu(&self.ban_xem);
+        if let Some(b) = ban_xem.as_ref().filter(|b| b.docx == noi_dung) {
+            return Ok(json!({ "trang": b.trang }));
+        }
         if let Ok(rd) = std::fs::read_dir(&self.xem) {
             for e in rd.flatten() {
                 let _ = std::fs::remove_file(e.path());
@@ -244,17 +289,16 @@ impl May {
         }
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
         let docx = self.xem.join(format!("xem_{stamp}.docx"));
-        let spec = body.get("spec").cloned().unwrap_or(json!({}));
-        let hs = self.ho_so()?;
-        let vb = VanBanDay::tu_spec(Spec::tu_json(&spec.to_string()).map_err(|e| e.to_string())?, &hs).map_err(|e| e.to_string())?;
-        vanban_docx::ghi_file(&vb, &docx).map_err(|e| e.to_string())?;
+        std::fs::write(&docx, &noi_dung).map_err(|e| e.to_string())?;
         let kq = vanban_word::xem_truoc(&docx, &self.xem, 110).map_err(|e| e.to_string())?;
         let mut trang = Vec::new();
         for p in kq.trang {
             let bytes = std::fs::read(&p).map_err(|e| e.to_string())?;
             trang.push(format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(bytes)));
         }
-        Ok(json!({ "trang": trang, "kiem_tra": self.ket_qua_kiem_tra(&docx)? }))
+        let kq = json!({ "trang": trang });
+        *ban_xem = Some(BanXem { docx: noi_dung, trang });
+        Ok(kq)
     }
 
     fn mo_word(&self, body: &Value) -> Result<Value, String> {
@@ -273,7 +317,7 @@ impl May {
         Ok(json!({ "ok": true }))
     }
 
-    fn dat_du_lieu(&mut self, body: &Value) -> Result<Value, String> {
+    fn dat_du_lieu(&self, body: &Value) -> Result<Value, String> {
         let p = PathBuf::from(body.get("path").and_then(|x| x.as_str()).unwrap_or("").trim());
         std::fs::create_dir_all(&p).map_err(|e| e.to_string())?;
         DuongDan::dat_thu_muc_du_lieu(&p).map_err(|e| e.to_string())?;
@@ -460,12 +504,12 @@ mod kiem_thu {
         let vi_du = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.claude/skills/soan-van-ban-so");
         let dd = DuongDan::tu(vi_du, goc.clone(), false);
         dd.khoi_tao().unwrap();
-        (May { dd, xem: goc.join("xem") }, goc)
+        (May { dd, xem: goc.join("xem"), ban_xem: Mutex::new(None), du_lieu: Mutex::new(()) }, goc)
     }
 
     #[test]
     fn luu_va_xuat_van_ban_moi() {
-        let (mut may, goc) = may_tam("luu-moi");
+        let (may, goc) = may_tam("luu-moi");
         let spec = json!({"loai": "cong_van", "nam": 2027, "trich_yeu": "V/v thử", "kinh_gui": ["Sở Y tỉnh X"], "noi_dung": ["Nội dung./."]});
         let r = may.goi("/api/luu", Some(json!({"path": "Văn bản mới.json", "spec": spec}))).unwrap();
         let p = r["path"].as_str().unwrap();
@@ -476,8 +520,19 @@ mod kiem_thu {
     }
 
     #[test]
+    fn kiem_tra_khong_can_word_va_khong_bi_xem_truoc_chan() {
+        let (may, goc) = may_tam("kiem-tra");
+        let spec = json!({"loai": "cong_van", "nam": 2027, "trich_yeu": "V/v thử", "kinh_gui": ["Sở Y tỉnh X"], "noi_dung": ["Nội dung./."]});
+        let _dang_xem = giu(&may.ban_xem); // như đang chờ Word
+        let r = may.goi("/api/kiem-tra", Some(json!({"spec": spec}))).unwrap();
+        assert_eq!(r["kiem_tra"]["so_loi"], 0, "{r}");
+        assert!(may.goi("/api/luu", Some(json!({"path": "Thử.json", "spec": spec}))).is_ok());
+        let _ = std::fs::remove_dir_all(goc);
+    }
+
+    #[test]
     fn chan_luu_ngoai_thu_muc() {
-        let (mut may, goc) = may_tam("luu-ngoai");
+        let (may, goc) = may_tam("luu-ngoai");
         for p in ["../ngoai.json", "../khong-co/ngoai.json"] {
             assert!(may.goi("/api/luu", Some(json!({"path": p, "spec": {}}))).is_err(), "{p}");
         }

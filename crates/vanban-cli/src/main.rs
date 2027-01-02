@@ -73,7 +73,9 @@ enum Lenh {
 }
 
 fn main() -> ExitCode {
-    match chay(Cli::parse()) {
+    let kq = chay(Cli::parse());
+    vanban_word::cho_word_dong();
+    match kq {
         Ok(ma) => ma,
         Err(e) => {
             eprintln!("Lỗi: {e}");
