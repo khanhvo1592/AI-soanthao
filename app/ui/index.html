@@ -224,6 +224,13 @@
   #hop .goiy { font-size:12px; color:var(--mo); }
   #hop .vd { padding:6px 8px; border-bottom:1px solid #eee; font-size:13px; }
   #hop .hang { display:flex; gap:12px; } #hop .hang > div { flex:1; }
+  #hop label.tich { display:flex; gap:7px; align-items:center; font-size:13px; color:var(--chu); margin:8px 0; }
+  #hop .tat { opacity:.45; pointer-events:none; }
+  .st-to { display:flex; gap:14px; justify-content:center; background:#f3f2f1; border-radius:6px; padding:14px; margin:12px 0 8px; }
+  .st-to figure { margin:0; text-align:center; font-size:11px; color:var(--mo); }
+  .st-to .to { width:92px; height:130px; background:#fff; box-shadow:0 0 0 1px #d2d0ce; position:relative; margin-bottom:5px; }
+  .st-to .to::before { content:""; position:absolute; inset:20px 12px 20px 17px; background:repeating-linear-gradient(#e1dfdd 0 2px, transparent 2px 7px); }
+  .st-to .to b { position:absolute; left:17px; right:12px; font:bold 12px "Times New Roman",serif; color:var(--xanh); }
   #timthay { position:fixed; top:150px; right:24px; z-index:15; background:#fff; border:1px solid var(--vien); border-radius:6px; box-shadow:0 6px 20px rgba(0,0,0,.18); padding:10px 12px; width:320px; display:none; }
   #timthay input { width:100%; border:1px solid #c8c6c4; border-radius:3px; padding:4px 6px; margin:3px 0 6px; }
   #timthay .hang { display:flex; gap:6px; justify-content:flex-end; }
@@ -231,6 +238,7 @@
   #cho div { background:#fff; border:1px solid var(--ai); border-radius:8px; padding:14px 22px; box-shadow:0 6px 20px rgba(0,0,0,.15); font-size:14px; }
   #thongbao { position:fixed; bottom:40px; left:50%; transform:translateX(-50%); background:#323130; color:#fff; padding:8px 16px; border-radius:6px; display:none; z-index:50; }
   body.dangtai { cursor:progress; }
+  .rs:disabled, #tieude button:disabled { opacity:.4; cursor:default; }
 </style>
 </head>
 <body>
@@ -292,6 +300,7 @@
   <div class="bang-rb" data-rb="chen">
     <div class="nhom"><div class="than"><button class="rb" onclick="chenBang()"><i data-ic="table" data-s="26"></i><span>Bảng</span></button></div><div class="ten">Bảng</div></div>
     <div class="nhom"><div class="than"><button class="rb" onclick="themPhuLuc()" title="Thêm một phụ lục sau phần chữ ký"><i data-ic="phuluc" data-s="26"></i><span>Phụ lục</span></button></div><div class="ten">Phụ lục</div></div>
+    <div class="nhom"><div class="than"><button class="rb" id="btnSoTrang" onclick="moSoTrang()" title="Vị trí, số bắt đầu, ẩn hiện số trang"><i data-ic="sotrang" data-s="26"></i><span>Số trang</span></button></div><div class="ten">Đánh số trang</div></div>
     <div class="nhom"><div class="than"><div class="cot">
       <button class="rs" onclick="themDoan('doan')"><i data-ic="para"></i>Đoạn văn</button>
       <button class="rs" onclick="themDoan('muc2')"><i data-ic="heading"></i>Mục (1., 2.)</button>
@@ -500,6 +509,7 @@ const IC = {
   zoom:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3M11 8v6M8 11h6", fit:"M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6",
   file:"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6",
   phuluc:"M8 3h9l4 4v10H8zM17 3v4h4M8 7H4v14h12v-4M11 11h7M11 14h7", ngang:"M2 6h20v12H2zM6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3",
+  sotrang:"M6 2h12v20H6zM9 12h6M9 15h6M9 18h4M11 6.5l1.2-1V9",
   compare:"M8 4h8v16H8zM4 8h4M16 8h4M4 16h4M16 16h4",
   gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"};
 const ic = (n, s=16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]||""}"/></svg>`;
@@ -717,6 +727,76 @@ function docForm() {
 // =====================================================================
 // SỰ KIỆN SOẠN THẢO
 // =====================================================================
+// ---- hoàn tác, làm lại ----
+// Lịch sử riêng của ứng dụng: lịch sử của trình duyệt chỉ biết việc gõ chữ, hỏng khi mã sửa trang
+// (kiểu đoạn, chuyển đoạn, bảng, phụ lục, thể thức). Mỗi mốc gồm trang, S và chỗ con trỏ.
+const LS = {ds:[], i:-1, luu:null, hen:null, tu:0}, LS_TOI_DA = 100;
+const TU_TRANG = new Set(["noi_dung","ten","ky","trich_yeu","kinh_gui","noi_nhan","can_cu","tham_quyen","thanh_vien","xac_nhan","so_qd_trung_cau"]);
+const khoaS = () => JSON.stringify(S, (k, v) => TU_TRANG.has(k) ? undefined : v);  // phần của S không nằm trên trang
+function htmlTrang() {  // bỏ vạch ngắt trang và các dấu nháy tạm
+  return g("trang").innerHTML.replace(/<div class="ngatrang".*?<\/div>/g, "")
+    .replace(/class="[^"<>]*\b(?:nhay|dangsua)\b[^"<>]*"/g, c => c.replace(/ ?\b(?:nhay|dangsua)\b/g, ""));
+}
+function layChon() {  // con trỏ: đoạn chứa nó và số ký tự tính từ đầu đoạn
+  const sel = getSelection(), goc = g("trang"); if (!sel.rangeCount || !goc.contains(sel.anchorNode) || !goc.contains(sel.focusNode)) return null;
+  const diem = (n, o) => {
+    const e = n.nodeType === 1 ? n : n.parentNode, khoi = e.closest(".bangw td, .nd > *, .ed, .nd"); if (!khoi) return null;
+    const r = document.createRange(); r.selectNodeContents(khoi); r.setEnd(n, o);
+    const duong = []; for (let x = khoi; x !== goc; x = x.parentNode) duong.unshift([...x.parentNode.children].indexOf(x));
+    return {duong, vt:r.toString().length};
+  };
+  const a = diem(sel.anchorNode, sel.anchorOffset), b = sel.isCollapsed ? a : diem(sel.focusNode, sel.focusOffset);
+  return a && b ? [a, b] : null;
+}
+function datChon(c) {
+  if (!c) return;
+  const tim = ({duong, vt}) => {
+    let e = g("trang"); for (const i of duong) { e = e.children[i]; if (!e) return null; }
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, cuoi = null;
+    while ((n = w.nextNode())) { if (vt <= n.length) return [n, vt]; vt -= n.length; cuoi = n; }
+    return cuoi ? [cuoi, cuoi.length] : [e, 0];
+  };
+  const a = tim(c[0]), b = tim(c[1]); if (!a || !b) return;
+  const e = a[0].nodeType === 1 ? a[0] : a[0].parentNode, chu = e.closest("[contenteditable=true]"); if (!chu) return;
+  chu.focus({preventScroll:true}); getSelection().setBaseAndExtent(a[0], a[1], b[0], b[1]);
+  const k = e.closest(".bangw td, .nd > *, .ed") || chu, r = k.getBoundingClientRect(), v = g("canvas").getBoundingClientRect();
+  if (r.bottom < v.top || r.top > v.bottom) k.scrollIntoView({block:"center"});
+}
+function moiLichSu(daLuu) {
+  clearTimeout(LS.hen); LS.hen = null;
+  LS.ds = [{html:htmlTrang(), khoa:khoaS(), S:JSON.stringify(S), chon:null}]; LS.i = 0; LS.luu = daLuu ? LS.ds[0] : null; nutLichSu();
+}
+function ghiLichSu() {
+  clearTimeout(LS.hen); LS.hen = null; if (LS.i < 0) return;
+  const html = htmlTrang(), khoa = khoaS(), nay = LS.ds[LS.i];
+  if (html !== nay.html || khoa !== nay.khoa) {
+    LS.ds.length = LS.i + 1; LS.ds.push({html, khoa, S:JSON.stringify(S), chon:layChon()});
+    if (LS.ds.length > LS_TOI_DA) LS.ds.shift();
+    LS.i = LS.ds.length - 1;
+  }
+  nutLichSu();
+}
+function henLichSu(ms) {  // gõ liền mạch thì gộp thành một bước, dài quá 3 giây thì tách
+  const t = performance.now(); if (!LS.hen) LS.tu = t;
+  clearTimeout(LS.hen); LS.hen = setTimeout(ghiLichSu, Math.min(ms, Math.max(0, LS.tu + 3000 - t))); nutLichSu();
+}
+function truocKhiSua() {  // chốt phần đang gõ dở và nhớ con trỏ, để hoàn tác quay về đúng chỗ
+  if (LS.hen) ghiLichSu();
+  if (LS.i >= 0) LS.ds[LS.i].chon = layChon() || LS.ds[LS.i].chon;
+}
+function diLichSu(d) {
+  if (cheDoXem === "word") return bao("Quay lại chế độ Soạn thảo để hoàn tác");
+  if (LS.hen) ghiLichSu();
+  const m = LS.ds[LS.i + d]; if (!m) return bao(d < 0 ? "Không còn gì để hoàn tác" : "Không còn gì để làm lại");
+  LS.i += d; S = JSON.parse(m.S); g("trang").innerHTML = m.html; aiKhoi = null; oHienTai = null;
+  g("khung").classList.toggle("rongngang", (S.phu_luc||[]).some(p => p.ngang));
+  veRibbon(); datChon(m.chon); sua = m !== LS.luu; veTenFile(); capNhat(); nutLichSu();
+}
+function nutLichSu() {
+  document.querySelectorAll(`[onclick="lenh('undo')"]`).forEach(b => b.disabled = !(LS.i > 0 || LS.hen));
+  document.querySelectorAll(`[onclick="lenh('redo')"]`).forEach(b => b.disabled = !!LS.hen || LS.i >= LS.ds.length - 1);
+}
+
 let henT = null;
 function henCapNhat() { clearTimeout(henT); henT = setTimeout(capNhat, 350); }
 function capNhat() { veDieuHuong(); demTu(); veNgatTrang(); trangThaiKieu(); }
@@ -774,6 +854,7 @@ function xoaDoan() {
   if (sau) dat_con_tro(sau); daSua(); capNhat();
 }
 function lenh(c) {
+  if (c === "undo" || c === "redo") return diLichSu(c === "undo" ? -1 : 1);
   if (["bold","italic","removeFormat"].includes(c)) {
     const a = document.activeElement;
     if (!a || !a.isContentEditable) return bao("Chọn đoạn chữ trên trang trước");
@@ -848,7 +929,11 @@ function ganSuKien() {
   tr.addEventListener("input", e => {
     const el = e.target.closest && e.target.closest(".ed");
     if (el) { capNhatPh(el); if (el.dataset.f === "kinh_gui") el.closest(".kg").classList.toggle("nhieu", dongs(el).length > 1); }
-    daSua(); henCapNhat();
+    daSua(true, true); henCapNhat();
+  });
+  tr.addEventListener("beforeinput", e => {
+    if (e.inputType === "historyUndo" || e.inputType === "historyRedo") { e.preventDefault(); diLichSu(e.inputType === "historyUndo" ? -1 : 1); }
+    else if (!LS.hen) truocKhiSua();
   });
   tr.addEventListener("keydown", e => {
     const el = e.target;
@@ -868,14 +953,16 @@ function ganSuKien() {
     ls.forEach((l,i) => { if (i) document.execCommand("insertParagraph"); if (l) document.execCommand("insertText", false, l); });
   });
 }
-document.addEventListener("selectionchange", () => {
+let henChon = 0;
+document.addEventListener("selectionchange", () => { if (!henChon) henChon = requestAnimationFrame(() => { henChon = 0; khiDoiChon(); }); });
+function khiDoiChon() {
   const sel = getSelection(); const n = sel.anchorNode;
   const td = n && (n.nodeType===1 ? n : n.parentNode).closest && (n.nodeType===1 ? n : n.parentNode).closest(".bangw td");
   if (td) { oHienTai = td; g("tbBang").style.display = ""; nutBangNgang(); }
   else if (n && g("trang").contains(n)) { g("tbBang").style.display = "none"; if (g("tbBang").classList.contains("on")) chonRb("home"); }
   trangThaiKieu();
   try { g("btnB").classList.toggle("on", document.queryCommandState("bold")); g("btnI").classList.toggle("on", document.queryCommandState("italic")); } catch(e) {}
-});
+}
 function trangThaiKieu() {
   const b = khoiHienTai();
   const k = b ? (b.classList.contains("bangw") ? "bang" : ((b.className.match(/k-(\w+)/)||[])[1] || "doan")) : null;
@@ -890,7 +977,7 @@ function veDieuHuong() {
   document.querySelectorAll("#trang .nd").forEach(nd => {
     const pl = nd.closest(".phuluc");
     if (pl) { const ten = dongs(pl.querySelector(".ed")).join(" "); ds.push({el:pl.querySelector(".ed"), c:1, chu:pl.firstElementChild.textContent + (ten ? ". " + ten : "")}); }
-    for (const el of nd.children) { const k = (el.className.match(/k-muc(\d)/)||[])[1]; if (k) ds.push({el, c:k, chu:el.innerText.trim()||"(trống)"}); }
+    for (const el of nd.children) { const k = (el.className.match(/k-muc(\d)/)||[])[1]; if (k) ds.push({el, c:k, chu:el.textContent.trim()||"(trống)"}); }
   });
   mucDieuHuong = ds.map(x => x.el);
   g("dsMuc").innerHTML = ds.length ? ds.map((x,i)=>`<div class="m c${x.c}" data-i="${i}" title="${esc(x.chu)}">${esc(x.chu)}</div>`).join("")
@@ -904,22 +991,84 @@ g("dsMuc").addEventListener("click", e => {
 function nhay(el) { el.classList.remove("nhay"); void el.offsetWidth; el.classList.add("nhay"); }
 function demTu() {
   const pg = g("giay"); if (!pg) return;
-  const n = [...document.querySelectorAll("#trang .nd")].reduce((t, nd) => t + (nd.innerText.match(/\S+/g) || []).length, 0);
+  let n = 0;  // đếm theo từng đoạn, ô bảng; không dùng innerText vì phải dàn lại cả trang
+  document.querySelectorAll("#trang .nd > :not(.bangw), #trang .nd .bang-td, #trang .nd td").forEach(e => n += (e.textContent.match(/\S+/g) || []).length);
   g("stTu").textContent = n.toLocaleString("vi-VN") + " từ (nội dung)";
+}
+// ---- đánh số trang (cau_hinh.so_trang; mặc định theo NĐ 30, trùng SoTrang bên Rust) ----
+const ST_MAC_DINH = {hien:true, vi_tri:"tren", can_le:"giua", co_chu:13, bat_dau:1, trang_dau:false, phu_luc_rieng:true};
+const soTrang = () => ({...ST_MAC_DINH, ...((S.cau_hinh||{}).so_trang||{})});
+function datSoTrang(st) {  // chỉ lưu những điểm khác mặc định
+  const khac = Object.fromEntries(Object.entries(st).filter(([k, v]) => v !== ST_MAC_DINH[k]));
+  const ch = {...(S.cau_hinh||{})};
+  if (Object.keys(khac).length) ch.so_trang = khac; else delete ch.so_trang;
+  if (Object.keys(ch).length) S.cau_hinh = ch; else delete S.cau_hinh;
+}
+function moSoTrang() {
+  const st = soTrang(), chon = (id, ds, v) => `<select id="${id}">${ds.map(([k, t]) => `<option value="${k}"${String(k)===String(v)?" selected":""}>${t}</option>`).join("")}</select>`;
+  const tich = (id, chu, v) => `<label class="tich"><input type="checkbox" id="${id}"${v?" checked":""}>${chu}</label>`;
+  const co = [...new Set([13, 14, st.co_chu])].sort((a, b) => a - b);
+  moHop(`<h2>Đánh số trang</h2>
+    ${tich("st_hien", "In số trang", st.hien)}
+    <div id="st_than">
+      <div class="hang">
+        <div><label for="st_vt">Vị trí</label>${chon("st_vt", [["tren","Đầu trang (lề trên)"],["duoi","Chân trang (lề dưới)"]], st.vi_tri)}</div>
+        <div><label for="st_can">Căn</label>${chon("st_can", [["trai","Trái"],["giua","Giữa"],["phai","Phải"]], st.can_le)}</div>
+        <div><label for="st_co">Cỡ chữ</label>${chon("st_co", co.map(x => [x, String(x).replace(".", ",")]), st.co_chu)}</div>
+        <div><label for="st_bd">Bắt đầu từ số</label><input type="number" id="st_bd" min="1" max="9999" value="${+st.bat_dau}" style="width:100%;border:1px solid #c8c6c4;border-radius:4px;padding:6px 8px"></div>
+      </div>
+      ${tich("st_td", "Hiện số ở cả trang đầu", st.trang_dau)}
+      ${tich("st_pl", "Mỗi phụ lục đánh số lại từ 1", st.phu_luc_rieng)}
+    </div>
+    <div class="st-to" id="st_xem"></div>
+    <div class="goiy" id="st_nhac" role="status"></div>
+    <div style="margin-top:12px;display:flex;gap:8px"><button class="nut" id="st_md" onclick="soTrangMacDinh()">Đặt lại theo NĐ 30</button><span style="flex:1"></span>
+      <button class="nut" onclick="dongHop()">Hủy</button><button class="nut chinh" id="st_ok" onclick="luuSoTrang()">Áp dụng</button></div>`);
+  g("hop").querySelectorAll("select, input").forEach(e => e.oninput = xemSoTrang);
+  xemSoTrang();
+}
+function docSoTrang() {
+  const n = parseInt(g("st_bd").value, 10);
+  return {hien:g("st_hien").checked, vi_tri:g("st_vt").value, can_le:g("st_can").value, co_chu:+g("st_co").value,
+          bat_dau:n >= 1 && n <= 9999 ? n : NaN, trang_dau:g("st_td").checked, phu_luc_rieng:g("st_pl").checked};
+}
+function xemSoTrang() {
+  const st = docSoTrang(), sai = Number.isNaN(st.bat_dau), bd = sai ? 1 : st.bat_dau;
+  const can = {trai:"left", giua:"center", phai:"right"}[st.can_le];
+  const to = (ten, so) => `<figure><div class="to">${st.hien && so !== null ? `<b style="text-align:${can};${st.vi_tri==="tren"?"top":"bottom"}:3px">${so}</b>` : ""}</div>${ten}</figure>`;
+  const plDau = st.phu_luc_rieng ? (st.trang_dau ? 1 : null) : bd + 2;
+  g("st_xem").innerHTML = to("Trang đầu", st.trang_dau ? bd : null) + to("Trang sau", bd + 1) + to("Phụ lục, trang đầu", plDau) + to("Phụ lục, trang sau", st.phu_luc_rieng ? 2 : bd + 3);
+  g("st_than").classList.toggle("tat", !st.hien); g("st_than").inert = !st.hien;
+  const khac = !st.hien ? ["văn bản từ hai trang trở lên phải đánh số"] : [
+    st.vi_tri !== "tren" && "số trang đặt trong lề trên", st.can_le !== "giua" && "canh giữa", (st.co_chu < 13 || st.co_chu > 14) && "cỡ 13-14",
+    bd !== 1 && "đánh từ số 1", st.trang_dau && "không hiện ở trang đầu", !st.phu_luc_rieng && "phụ lục đánh số riêng"].filter(Boolean);
+  g("st_nhac").innerHTML = sai && st.hien ? `<span class="stloi">Số bắt đầu phải từ 1 đến 9999.</span>` : khac.length ? `⚠ Chưa đúng NĐ 30. Quy định: ${khac.join("; ")}.` : "✓ Đúng NĐ 30.";
+  g("st_ok").disabled = sai && st.hien;
+}
+function soTrangMacDinh() {
+  const m = ST_MAC_DINH; g("st_hien").checked = m.hien; g("st_vt").value = m.vi_tri; g("st_can").value = m.can_le; g("st_co").value = m.co_chu;
+  g("st_bd").value = m.bat_dau; g("st_td").checked = m.trang_dau; g("st_pl").checked = m.phu_luc_rieng; xemSoTrang();
+}
+function luuSoTrang() {
+  const st = docSoTrang(); if (Number.isNaN(st.bat_dau)) st.bat_dau = 1;
+  datSoTrang(st); dongHop(); daSua(); veNgatTrang();
+  if (cheDoXem === "word") cheDo("word"); else bao(st.hien ? "Đã đặt cách đánh số trang — xem ở “Bản Word thật”" : "Đã tắt số trang");
 }
 function veNgatTrang() {
   const pg = g("giay"); if (!pg) return;
   document.querySelectorAll("#trang .ngatrang").forEach(x=>x.remove());
-  const cm = 96 / 2.54; let n = 0;
-  document.querySelectorAll("#trang .giay").forEach(to => {  // phụ lục đánh số trang riêng
+  const cm = 96 / 2.54, st = soTrang(); let n = 0;
+  const cacTo = [...document.querySelectorAll("#trang .giay")], doCao = cacTo.map(to => to.offsetHeight);  // đo một lượt rồi mới vẽ
+  cacTo.forEach((to, t) => {
+    const dau = to.id !== "giay" && st.phu_luc_rieng ? 1 : st.bat_dau + n;  // số của trang đầu tờ này
     const cao = to.classList.contains("pl-ngang") ? 17 : 25.7; let k = 1;
-    while ((2 + cao*k) * cm < to.offsetHeight - 2*cm - 4) {  // trừ 4px: làm tròn không được tính thành một trang
+    while ((2 + cao*k) * cm < doCao[t] - 2*cm - 4) {  // trừ 4px: làm tròn không được tính thành một trang
       const d = document.createElement("div"); d.className = "ngatrang"; d.style.top = ((2 + cao*k) * cm) + "px";
-      d.innerHTML = `<span>Trang ${k+1} ▸</span>`; to.appendChild(d); k++;
+      d.innerHTML = `<span>Trang ${dau+k} ▸</span>`; to.appendChild(d); k++;
     }
     n += k;
+    if (!to.classList.contains("pl-ngang")) to.querySelectorAll(".bangw.ngang").forEach(b => n += b.nextElementSibling ? 2 : 1);
   });
-  document.querySelectorAll("#trang .giay:not(.pl-ngang) .bangw.ngang").forEach(b => n += b.nextElementSibling ? 2 : 1);
   g("stTrang").textContent = `≈ ${n} trang`;
   g("stTrang").title = "Ước lượng. Chế độ “Bản Word” cho số trang chính xác.";
 }
@@ -1006,24 +1155,24 @@ function veThuoc() {
   }
   g("thuoc").innerHTML = h;
 }
+let lanXem = 0;
 async function cheDo(m) {
   cheDoXem = m;
   g("btnCheSoan").classList.toggle("on", m==="soan"); g("btnCheWord").classList.toggle("on", m==="word");
   g("canvas").classList.toggle("xemword", m==="word");
   if (m === "word") {
     g("anhWord").innerHTML = `<div class="nhan">⏳ Đang dựng bằng MS Word (5–15 giây)…</div>`;
-    const r = await api("/api/xem-word", {spec: docForm()});
+    const lan = ++lanXem, spec = docForm(); ra(spec, false);
+    const r = await api("/api/xem-word", {spec});
+    if (lan !== lanXem || cheDoXem !== "word") return;  // đã đổi chế độ hoặc dựng lại trong lúc chờ
     if (!r) { g("anhWord").innerHTML = `<div class="nhan">Không dựng được.</div>`; return; }
     g("anhWord").innerHTML = `<div class="nhan">${r.trang.length} trang — dựng bằng MS Word từ nội dung hiện tại · <a href="#" onclick="cheDo('soan');return false">quay lại soạn thảo</a></div>` +
       r.trang.map(u=>`<img src="${u}" style="width:${794*zoom/100}px" onload="coAnh(this)">`).join("");
     g("stTrang").textContent = `${r.trang.length} trang (Word)`;
-    hienKiemTra(r.kiem_tra, false);
   }
 }
-async function kiemTra() {
-  const r = await api("/api/xem-word", {spec: docForm()});
-  if (r) { hienKiemTra(r.kiem_tra, true); g("stTrang").textContent = `${r.trang.length} trang (Word)`; }
-}
+async function ra(spec, hienBen) { const r = await api("/api/kiem-tra", {spec}); if (r) hienKiemTra(r.kiem_tra, hienBen); }
+const kiemTra = () => ra(docForm(), true);
 function hienKiemTra(k, hienBen) {
   const xs = k.dong.filter(l => !l.startsWith("[ĐẠT]")), cb = xs.length - k.so_loi;
   const st = g("stTT");
@@ -1115,10 +1264,17 @@ async function api(url, body) {
   finally { document.body.classList.remove("dangtai"); }
 }
 function bao(t, ms=2600) { const b = g("thongbao"); b.textContent = t; b.style.display = "block"; clearTimeout(bao.t); bao.t = setTimeout(()=>b.style.display="none", ms); }
-function daSua(v=true) {
+let lanSua = 0;
+function daSua(v=true, dangGo=false) {
   sua = v;
+  if (v) { lanSua++; henLichSu(dangGo ? 600 : 0); } else { if (LS.hen) ghiLichSu(); LS.luu = LS.ds[LS.i] || null; }
+  veTenFile();
+}
+// lưu chạy song song với việc gõ: chỉ đánh dấu đã lưu nếu từ lúc gửi đi chưa sửa thêm
+function daLuuXong(lan) { if (lan === lanSua) daSua(false); else veTenFile(); }
+function veTenFile() {
   g("tenFile").textContent = duongDan ? duongDan.split(/[\\/]/).pop().replace(/\.json$/,"") : "Văn bản mới";
-  g("trangLuu").textContent = v ? "• chưa lưu" : "• đã lưu";
+  g("trangLuu").textContent = sua ? "• chưa lưu" : "• đã lưu";
 }
 async function moBackstage(muc) {
   g("backstage").classList.add("on");
@@ -1209,7 +1365,7 @@ async function doiDuLieu() {
 function napSpec(spec, path, laMau) {
   S = spec; duongDan = laMau ? null : path; docxCuoi = null;
   if (cheDoXem === "word") cheDo("soan");
-  veTrang(); veRibbon(); daSua(laMau); dongBackstage();
+  veTrang(); veRibbon(); daSua(laMau); moiLichSu(!laMau); dongBackstage();
   g("stTT").textContent = "Thể thức: chưa kiểm tra";
 }
 async function mo(path) {
@@ -1227,22 +1383,22 @@ function moiTrong() {
 }
 async function luu() {
   if (!duongDan) return luuThanh();
-  const r = await api("/api/luu", {path: duongDan, spec: docForm()}); if (r) { daSua(false); bao("Đã lưu"); }
+  const spec = docForm(), lan = lanSua, r = await api("/api/luu", {path: duongDan, spec}); if (r) { daLuuXong(lan); bao("Đã lưu"); }
 }
 async function luuThanh() {
   const s = docForm();
   const goiY = new Date().toISOString().slice(0,10).replace(/-/g,"") + " " + (LOAI[s.loai]||"VB") + (s.trich_yeu ? " " + s.trich_yeu.replace(/^V\/v\s*/i,"").slice(0,40) : "");
   let ten = prompt("Lưu thành – tên file:", duongDan ? duongDan.split(/[\\/]/).pop().replace(/\.json$/,"") : goiY.trim());
   if (!ten) return false; ten = ten.replace(/[\\/:*?"<>|\n]/g, "-").trim() + ".json";
-  const r = await api("/api/luu", {path: ten, spec: s});
-  if (r) { duongDan = r.path; daSua(false); bao("Đã lưu: " + ten); return true; }
+  const lan = lanSua, r = await api("/api/luu", {path: ten, spec: s});
+  if (r) { duongDan = r.path; daLuuXong(lan); bao("Đã lưu: " + ten); return true; }
   return false;
 }
 async function xuat() {
   if (!duongDan && !(await luuThanh())) return;
-  const r = await api("/api/xuat", {path: duongDan, spec: docForm()});
+  const spec = docForm(), lan = lanSua, r = await api("/api/xuat", {path: duongDan, spec});
   if (r) {
-    docxCuoi = r.docx; daSua(false); hienKiemTra(r.kiem_tra, false);
+    docxCuoi = r.docx; daLuuXong(lan); hienKiemTra(r.kiem_tra, false);
     moBen("Đã xuất file Word", `<div class="the"><b>${esc(r.docx.split(/[\\/]/).pop())}</b><div class="nho">${esc(r.docx)}</div>
       <div style="margin-top:8px;display:flex;gap:6px"><button class="nut chinh" onclick="moWord()">Mở trong Word</button><button class="nut" onclick="api('/api/mo-thu-muc',{})">Mở thư mục</button></div></div>` +
       `<div class="the click" onclick="kiemTra()"><b>Thể thức:</b> ${r.kiem_tra.so_loi} lỗi — bấm để xem chi tiết</div>`);
@@ -1256,13 +1412,15 @@ async function moWord() { if (docxCuoi) await api("/api/mo-word", {docx: docxCuo
 function moHop(html) { g("hop").innerHTML = html; g("lop").style.display = "flex"; }
 function dongHop() { g("lop").style.display = "none"; }
 async function goiAI(url, body, td) {
-  const c = g("cho"); g("choTxt").textContent = td; c.style.display = "flex";
+  const c = g("cho"); g("choTxt").textContent = td; c.style.display = "flex"; choAI(true);
   const t0 = Date.now(), dem = setInterval(()=>g("choTxt").textContent = `${td} (${Math.round((Date.now()-t0)/1000)} giây)`, 1000);
   try {
     return await goiMay(url, body);
   } catch (e) { moHop(`<h2>⚠ Không gọi được AI</h2><p style="white-space:pre-wrap">${esc(e.message || e)}</p><div style="text-align:right"><button class="nut" onclick="dongHop()">Đóng</button></div>`); return null; }
-  finally { clearInterval(dem); c.style.display = "none"; }
+  finally { clearInterval(dem); c.style.display = "none"; choAI(false); }
 }
+// cửa sổ vẫn chạy trong lúc chờ AI: khóa trang để không gõ vào nội dung sắp được thay
+function choAI(v) { for (const id of ["tieude","thanhmenu","giua"]) g(id).inert = v; }
 async function aiSua(tacVu) {
   const b = khoiHienTai();
   if (!b || b.classList.contains("bangw")) return bao("Đặt con trỏ vào đoạn văn cần AI sửa (trong phần nội dung)");
@@ -1373,8 +1531,16 @@ try { if (localStorage.getItem("rbGon")) gonRibbon(true); } catch(e) {}
 g("tieude").addEventListener("mousedown", e => { if (e.target.closest("button")) e.preventDefault(); });
 document.execCommand("defaultParagraphSeparator", false, "p");
 ganSuKien(); veThuoc();
+document.addEventListener("mousedown", truocKhiSua, true);
+document.addEventListener("keydown", e => {
+  if (g("giua").inert) { e.preventDefault(); e.stopPropagation(); return; }
+  if ((e.ctrlKey || e.altKey) && !["Control","Alt","Shift"].includes(e.key)) truocKhiSua();
+}, true);
 document.addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
+  if (e.ctrlKey && !e.altKey && (k === "z" || k === "y") && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+    e.preventDefault(); return diLichSu(k === "y" || e.shiftKey ? 1 : -1);
+  }
   if (e.ctrlKey && !e.altKey && k === "s") { e.preventDefault(); luu(); }
   else if (e.ctrlKey && !e.altKey && k === "h") { e.preventDefault(); moTim(true); }
   else if (e.ctrlKey && !e.altKey && k === "f") { e.preventDefault(); moTim(false); }

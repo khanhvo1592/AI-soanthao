@@ -97,6 +97,7 @@ Câu kết (vd `Trân trọng./.` hoặc `… để biết, thực hiện./.`) v
 ### Phụ lục và viện dẫn
 
 - Mỗi phần tử của `phu_luc` là một phụ lục: `noi_dung` theo đúng cú pháp trên, `"ngang": true` nếu cả phụ lục nằm ngang. Máy tự ghi "Phụ lục I, II…" (chỉ đánh số khi có từ hai phụ lục), dòng "(Kèm theo …)" và đánh số trang riêng; muốn ghi khác thì thêm `kem_theo`.
+- Số trang mặc định đã đúng NĐ 30, không cần khai. Chỉ khi người dùng yêu cầu khác mới thêm `"cau_hinh": {"so_trang": {…}}` với những khóa cần đổi: `hien` (false: không in), `vi_tri` ("tren"/"duoi"), `can_le` ("trai"/"giua"/"phai"), `co_chu`, `bat_dau`, `trang_dau` (true: hiện cả ở trang đầu), `phu_luc_rieng` (false: số chạy tiếp sang phụ lục). `soanthao kiem-tra` cảnh báo điểm khác quy định.
 - Nội dung văn bản phải có câu dẫn tới phụ lục ("… theo Phụ lục kèm theo").
 - Viện dẫn lần đầu ghi đủ loại, số ký hiệu, ngày, cơ quan, trích yếu; lần sau chỉ ghi loại và số, ký hiệu. `soanthao kiem-tra` cảnh báo chỗ thiếu hoặc lặp.
 

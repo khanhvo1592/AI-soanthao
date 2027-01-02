@@ -54,6 +54,15 @@ pub struct PhanTaiLieu {
     pub so_trang_bat_dau: Option<u32>,
 }
 
+/// Số trang tìm thấy ở đầu trang hoặc chân trang.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SoTrangDoc {
+    /// Nằm ở chân trang thay vì đầu trang.
+    pub chan_trang: bool,
+    pub can_le: Option<CanLe>,
+    pub co: Option<f64>,
+}
+
 /// Tài liệu Word đã đọc đủ để rà thể thức và lập chỉ mục kho mẫu.
 #[derive(Debug, Clone)]
 pub struct TaiLieu {
@@ -65,8 +74,10 @@ pub struct TaiLieu {
     pub le_phai: f64,
     /// Mọi phần theo thứ tự; các trường khổ giấy, lề ở trên là của phần đầu.
     pub cac_phan: Vec<PhanTaiLieu>,
-    pub trang_dau_rieng: bool,
-    pub dau_trang_co_so: bool,
+    /// Số trang của văn bản; `None` nếu không đánh số.
+    pub so_trang: Option<SoTrangDoc>,
+    /// Trang thứ nhất có hiện số.
+    pub so_o_trang_dau: bool,
     pub phong_normal: Option<String>,
     pub co_normal: Option<f64>,
     pub kieu_doan: Vec<KieuDoan>,
@@ -261,11 +272,61 @@ fn doc_styles(xml: &str) -> Result<KieuTaiLieu, LoiKiemTra> {
     Ok(KieuTaiLieu { phong_normal, co_normal, kieu_doan: kieu })
 }
 
-fn header_co_page(xml: &str) -> Result<bool, LoiKiemTra> {
+/// Trường số trang (`PAGE`) trong một đoạn; mã trường có thể bị Word cắt qua nhiều đoạn chữ.
+fn co_truong_page(p: &Nut) -> bool {
+    let (mut ma, mut don) = (Vec::new(), Vec::new());
+    p.moi_nut("instrText", &mut ma);
+    p.moi_nut("fldSimple", &mut don);
+    let la_page = |s: &str| s.split_whitespace().any(|x| x.eq_ignore_ascii_case("PAGE"));
+    la_page(&ma.iter().map(|n| n.chu.as_str()).collect::<String>()) || don.iter().any(|n| n.thuoc_tinh("instr").is_some_and(la_page))
+}
+
+/// Tìm số trang trong một file đầu trang hoặc chân trang.
+fn tim_so_trang(xml: &str, chan_trang: bool) -> Result<Option<SoTrangDoc>, LoiKiemTra> {
     let goc = doc_cay(xml)?;
-    let mut ds = Vec::new();
-    goc.moi_nut("instrText", &mut ds);
-    Ok(ds.iter().any(|n| n.chu.contains("PAGE") || chu_trong(n).contains("PAGE")))
+    let mut doan = Vec::new();
+    goc.moi_nut("p", &mut doan);
+    // đoạn trong cùng: hộp chữ đặt đoạn lồng trong đoạn
+    Ok(doan.into_iter().rev().find(|p| co_truong_page(p)).map(|p| {
+        let ppr = p.con_dau("pPr");
+        let khung = ppr.and_then(|x| x.con_dau("framePr")).and_then(|f| f.thuoc_tinh("xAlign"));
+        let mut runs = Vec::new();
+        p.moi_nut("r", &mut runs);
+        SoTrangDoc {
+            chan_trang,
+            can_le: match khung {
+                Some("center") => Some(CanLe::Giua),
+                Some("left" | "inside") => Some(CanLe::Trai),
+                Some("right" | "outside") => Some(CanLe::Phai),
+                _ => can_le(ppr),
+            },
+            co: runs.iter().find_map(|r| co_tu_rpr(r.con_dau("rPr"))),
+        }
+    }))
+}
+
+/// Số trang ở đầu trang, chân trang kiểu `kieu` ("default", "first") của các phần đã cho.
+fn so_trang_cua(
+    zip: &mut ZipArchive<Cursor<Vec<u8>>>,
+    quan_he: &Nut,
+    cac_sect: &[&Nut],
+    kieu: &str,
+) -> Result<Option<SoTrangDoc>, LoiKiemTra> {
+    for sect in cac_sect {
+        for (the, chan) in [("headerReference", false), ("footerReference", true)] {
+            for tc in sect.cac_con(the).filter(|t| t.thuoc_tinh("type").unwrap_or("default") == kieu) {
+                let dich = quan_he.cac_con("Relationship").find(|r| r.thuoc_tinh("Id") == tc.thuoc_tinh("id")).and_then(|r| r.thuoc_tinh("Target"));
+                let Some(dich) = dich else { continue };
+                let ten = dich.strip_prefix('/').map_or_else(|| format!("word/{dich}"), str::to_string);
+                if let Some(xml) = doc_phan(zip, &ten)? {
+                    if let Some(s) = tim_so_trang(&xml, chan)? {
+                        return Ok(Some(s));
+                    }
+                }
+            }
+        }
+    }
+    Ok(None)
 }
 
 /// `sectPr` của từng phần theo thứ tự: các phần giữa nằm trong đoạn cuối của phần, phần cuối nằm ở `body`.
@@ -297,7 +358,10 @@ pub fn doc_file(duong_dan: &Path) -> Result<TaiLieu, LoiKiemTra> {
     let document = doc_phan(&mut zip, "word/document.xml")?
         .ok_or_else(|| LoiKiemTra::Docx("thiếu word/document.xml".into()))?;
     let styles = doc_phan(&mut zip, "word/styles.xml")?;
-    let header = doc_phan(&mut zip, "word/header1.xml")?;
+    let quan_he = match doc_phan(&mut zip, "word/_rels/document.xml.rels")? {
+        Some(x) => doc_cay(&x)?,
+        None => Nut::default(),
+    };
     let goc = doc_cay(&document)?;
     let body = goc.con_dau("body").ok_or_else(|| LoiKiemTra::Docx("thiếu w:body".into()))?;
 
@@ -327,9 +391,12 @@ pub fn doc_file(duong_dan: &Path) -> Result<TaiLieu, LoiKiemTra> {
         Some(x) => doc_styles(x)?,
         None => KieuTaiLieu { phong_normal: None, co_normal: None, kieu_doan: Vec::new() },
     };
-    let dau_trang_co_so = match header.as_deref() {
-        Some(x) => header_co_page(x)?,
-        None => false,
+    let so_trang = so_trang_cua(&mut zip, &quan_he, &sect, "default")?;
+    let phan_dau = &sect[..sect.len().min(1)];
+    let so_o_trang_dau = if bat_tat(phan_dau.first().copied(), "titlePg") == Some(true) {
+        so_trang_cua(&mut zip, &quan_he, phan_dau, "first")?.is_some()
+    } else {
+        so_trang.is_some()
     };
 
     Ok(TaiLieu {
@@ -340,8 +407,8 @@ pub fn doc_file(duong_dan: &Path) -> Result<TaiLieu, LoiKiemTra> {
         le_trai: dau.le_trai,
         le_phai: dau.le_phai,
         cac_phan,
-        trang_dau_rieng: sect.first().and_then(|s| s.con_dau("titlePg")).is_some(),
-        dau_trang_co_so,
+        so_trang,
+        so_o_trang_dau,
         phong_normal: kieu.phong_normal,
         co_normal: kieu.co_normal,
         kieu_doan: kieu.kieu_doan,

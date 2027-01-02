@@ -1,6 +1,6 @@
 # Bàn giao: ứng dụng soạn thảo văn bản hành chính
 
-Tài liệu để người hoặc AI khác đọc là viết tiếp được. Cập nhật lần cuối: 01/01/2027.
+Tài liệu để người hoặc AI khác đọc là viết tiếp được. Cập nhật lần cuối: 02/01/2027.
 
 **Đọc mục 6 (dữ liệu riêng) trước khi đụng vào bất cứ thứ gì.**
 
@@ -108,6 +108,7 @@ Kho là **công khai**. Thư mục làm việc trên máy người dùng có d�
 - `compatibilityMode` = 14, để Word dàn trang ổn định.
 - Bảng bố cục (phần đầu, chữ ký): không viền, độ rộng cố định, lề ô 57 twips; bảng phần đầu thụt -0,3 cm; kết luận giám định thụt -1,2 cm.
 - Trang 1 không đánh số: `titlePg` và không có đầu trang riêng cho trang đầu.
+- Đánh số trang: `cau_hinh.so_trang` (`SoTrang` trong `spec.rs`), mặc định theo NĐ 30; số ở chân trang thì ghi `footer1.xml` thay `header1.xml`. Giao diện (Chèn > Số trang) chỉ lưu điểm khác mặc định; `ST_MAC_DINH` bên JS phải khớp `SoTrang::default`.
 - Đoạn có chữ cuối cùng của thân văn bản luôn `keepNext` để khối chữ ký không nằm lẻ một trang.
 - Cùng đầu vào cho ra cùng byte (có phép thử).
 - Gắn `lang vi-VN`.
@@ -115,6 +116,11 @@ Kho là **công khai**. Thư mục làm việc trên máy người dùng có d�
 - Trang ngang (`"ngang": true` ở bảng hoặc phụ lục): section ngang riêng, số trang chạy tiếp, đề mục ngay trước đi cùng bảng, cột giãn kín trang. Bảng ngang ở cuối văn bản thì chữ ký nằm luôn trên trang ngang.
 
 **Kiểm tra (`vanban-kiemtra`):** `phu_luc.rs` rà phụ lục, `vien_dan.rs` rà viện dẫn (lần đầu đủ thành phần, lần sau chỉ loại và số ký hiệu; luật, pháp lệnh chỉ ghi tên). Viện dẫn chỉ là cảnh báo vì dò bằng mẫu chữ, có thể nhầm; bỏ qua với kết luận giám định.
+
+**Giao diện và lệnh (`app/`):**
+- `goi_api` chạy ở luồng riêng (`spawn_blocking`), không giữ luồng vẽ cửa sổ. Lệnh chờ lâu (Word, AI, hộp thoại) không giữ khóa `du_lieu`; `xem-word` nhớ ảnh lần gần nhất nếu .docx không đổi. Kiểm tra thể thức (`/api/kiem-tra`) không dùng Word.
+- `vanban-word`: mỗi lúc một bản Word, đóng ở luồng nền; chương trình gọi `cho_word_dong()` trước khi thoát.
+- Hoàn tác, làm lại dùng lịch sử riêng (`LS` trong `index.html`), không dùng `execCommand("undo")`. Mã nào sửa trang hoặc `S` phải gọi `daSua()` sau khi sửa xong thì mới thành một bước hoàn tác.
 
 **Gộp spec với hồ sơ:** spec ghi rõ thì spec thắng; thiếu thì lấy hồ sơ (`VanBanDay::tu_spec`). Dòng thẩm quyền quyết định = `thu_truong` + `co_quan_kl`; tiêu đề xác nhận giám định = "XÁC NHẬN CỦA " + `co_quan_kl`.
 

@@ -129,7 +129,7 @@ pub(crate) fn dung(vb: &VanBanDay) -> (Than, Trang) {
         dau_trang: 1.25,
         chan_trang: 1.27,
         co_chu: 14.0,
-        co_so_trang: 13.0,
+        so_trang: tb.so_trang,
         tieu_de,
     };
     let co_xac_nhan = s.xac_nhan_so.unwrap_or(!ghi_nhan);

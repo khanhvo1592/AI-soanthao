@@ -2,6 +2,9 @@
 
 use std::mem::ManuallyDrop;
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{channel, Sender};
+use std::sync::{Mutex, PoisonError};
+use std::thread::JoinHandle;
 
 use windows::core::{BSTR, GUID, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{HWND, VARIANT_FALSE, VARIANT_TRUE};
@@ -147,15 +150,50 @@ fn duong_tuyet_doi(p: &Path) -> Result<String, LoiWord> {
     Ok(abs.to_string_lossy().into_owned())
 }
 
+/// Luồng của bản Word gần nhất, có thể còn đang đóng.
+static WORD: Mutex<Option<JoinHandle<()>>> = Mutex::new(None);
+
+pub fn cho_word_dong() {
+    if let Some(luong) = WORD.lock().unwrap_or_else(PoisonError::into_inner).take() {
+        let _ = luong.join();
+    }
+}
+
+/// Word đóng mất vài giây, nên chạy ở luồng riêng và báo kết quả ngay khi ghi xong file.
+/// Mỗi lúc chỉ một bản Word: lần gọi sau đợi bản trước đóng hẳn.
 pub fn xuat_word(nguon: &Path, dich: &Path, dinh_dang: i32) -> Result<(), LoiWord> {
+    let mut word = WORD.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(luong) = word.take() {
+        let _ = luong.join();
+    }
+    let (gui, nhan) = channel();
+    let (nguon, dich) = (nguon.to_path_buf(), dich.to_path_buf());
+    *word = Some(std::thread::spawn(move || {
+        if let Err(e) = chay_word(&nguon, &dich, dinh_dang, &gui) {
+            let _ = gui.send(Err(e)); // đã báo xong từ trước thì lỗi lúc đóng không còn ai nhận
+        }
+    }));
+    nhan.recv().unwrap_or_else(|_| Err(LoiWord::ThongBao("Word dừng giữa chừng".into())))
+}
+
+fn chay_word(nguon: &Path, dich: &Path, dinh_dang: i32, gui: &Sender<Result<(), LoiWord>>) -> Result<(), LoiWord> {
     if let Some(thu_muc) = dich.parent() {
         std::fs::create_dir_all(thu_muc).map_err(|e| LoiWord::Io { duong_dan: thu_muc.to_path_buf(), nguon: e })?;
     }
     let _com = ComGuard::moi()?;
     let word = dispatch_word()?;
-    dat(&word, "Visible", variant_bool(false))?;
-    dat(&word, "DisplayAlerts", variant_i4(0))?;
-    let docs = lay(&word, "Documents")?;
+    let ket = xuat_bang(&word, nguon, dich, dinh_dang, gui);
+    // Luôn thoát, kể cả khi mở hay lưu lỗi: không bỏ lại Word chạy ngầm
+    let thoat = goi_ham(&word, "Quit", &mut [variant_bool(false)]);
+    ket.and(thoat.map(|mut v| unsafe {
+        let _ = VariantClear(&mut v);
+    }))
+}
+
+fn xuat_bang(word: &IDispatch, nguon: &Path, dich: &Path, dinh_dang: i32, gui: &Sender<Result<(), LoiWord>>) -> Result<(), LoiWord> {
+    dat(word, "Visible", variant_bool(false))?;
+    dat(word, "DisplayAlerts", variant_i4(0))?;
+    let docs = lay(word, "Documents")?;
     let src = duong_tuyet_doi(nguon)?;
     let dst = duong_tuyet_doi(dich)?;
     let mut mo_args = [variant_bstr(&src), variant_bool(false), variant_bool(true), variant_bool(false)];
@@ -167,19 +205,19 @@ pub fn xuat_word(nguon: &Path, dich: &Path, dinh_dang: i32) -> Result<(), LoiWor
         unsafe {
             let _ = VariantClear(&mut k1);
         }
+        if dinh_dang == 17 {
+            let _ = gui.send(Ok(())); // PDF đọc được ngay; .docx thì Word còn khóa tới khi đóng văn bản
+        }
         let mut dong = [variant_bool(false)];
         let mut k2 = goi_ham(&doc, "Close", &mut dong)?;
         unsafe {
             let _ = VariantClear(&mut k2);
         }
+        let _ = gui.send(Ok(()));
         Ok(())
     })();
     unsafe {
         let _ = VariantClear(&mut doc_var);
-    }
-    let mut thoat = goi_ham(&word, "Quit", &mut [])?;
-    unsafe {
-        let _ = VariantClear(&mut thoat);
     }
     ket
 }

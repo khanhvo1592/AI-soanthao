@@ -359,10 +359,25 @@ pub fn kiem_tra_tai_lieu(doc: &TaiLieu) -> KetQuaKiemTra {
         }
     }
 
-    if doc.dau_trang_co_so {
-        ok.push("Có đánh số trang ở header".into());
-        if !doc.trang_dau_rieng {
-            cb.push("Trang 1 không được đánh số — bật 'Different first page'".into());
+    if let Some(st) = &doc.so_trang {
+        let truoc = cb.len();
+        if st.chan_trang {
+            cb.push("Số trang đặt ở chân trang; quy định đặt trong phần lề trên".into());
+        }
+        if st.can_le != Some(CanLe::Giua) {
+            cb.push("Số trang không canh giữa theo chiều ngang".into());
+        }
+        if let Some(co) = st.co.filter(|c| !(13.0..=14.0).contains(c)) {
+            cb.push(format!("Số trang cỡ {co} (quy định 13-14)"));
+        }
+        if doc.so_o_trang_dau {
+            cb.push("Trang 1 không được hiện số trang".into());
+        }
+        if let Some(n) = doc.cac_phan[0].so_trang_bat_dau.filter(|n| *n != 1) {
+            cb.push(format!("Số trang bắt đầu từ {n}; quy định đánh từ số 1"));
+        }
+        if cb.len() == truoc {
+            ok.push("Đánh số trang đúng quy định (giữa, lề trên, ẩn ở trang 1)".into());
         }
     } else {
         cb.push("Chưa đánh số trang (bắt buộc nếu văn bản > 1 trang; giữa, trên đầu trang, cỡ 13-14)".into());

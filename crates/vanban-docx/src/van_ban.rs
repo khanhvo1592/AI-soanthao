@@ -64,7 +64,7 @@ pub(crate) fn dung(vb: &VanBanDay) -> (Than, Trang) {
         dau_trang: 1.0,
         chan_trang: 1.0,
         co_chu: tb.co_chu,
-        co_so_trang: 13.0,
+        so_trang: tb.so_trang,
         tieu_de: vb.trich_yeu.chars().take(200).collect(),
     };
     (than, trang)

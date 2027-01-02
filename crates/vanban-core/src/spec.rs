@@ -151,6 +151,56 @@ pub struct TrinhBay {
     pub gian_dong: f64,
     /// Giãn dòng nội dung kết luận giám định.
     pub gian_dong_kl: f64,
+    /// Cách đánh số trang.
+    pub so_trang: SoTrang,
+}
+
+/// Cách đánh số trang; mặc định theo NĐ 30, Phụ lục I, Phần I, Mục I.7: từ số 1, canh giữa
+/// trong phần lề trên, cỡ 13-14, không hiện ở trang thứ nhất, phụ lục đánh số riêng.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SoTrang {
+    /// Có in số trang hay không.
+    pub hien: bool,
+    pub vi_tri: ViTriSoTrang,
+    pub can_le: CanSoTrang,
+    pub co_chu: f64,
+    /// Số của trang đầu tiên.
+    pub bat_dau: u32,
+    /// Hiện số cả ở trang đầu văn bản và trang đầu phụ lục.
+    pub trang_dau: bool,
+    /// Mỗi phụ lục đánh số lại từ 1; tắt thì số chạy tiếp từ văn bản sang phụ lục.
+    pub phu_luc_rieng: bool,
+}
+
+impl Default for SoTrang {
+    fn default() -> Self {
+        Self {
+            hien: true,
+            vi_tri: ViTriSoTrang::Tren,
+            can_le: CanSoTrang::Giua,
+            co_chu: 13.0,
+            bat_dau: 1,
+            trang_dau: false,
+            phu_luc_rieng: true,
+        }
+    }
+}
+
+/// Số trang nằm trong lề trên (đầu trang) hay lề dưới (chân trang).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ViTriSoTrang {
+    Tren,
+    Duoi,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CanSoTrang {
+    Trai,
+    Giua,
+    Phai,
 }
 
 /// Lề trang (cm).
@@ -172,6 +222,7 @@ impl Default for TrinhBay {
             cach_doan_sau: 0.0,
             gian_dong: 1.0,
             gian_dong_kl: 1.25,
+            so_trang: SoTrang::default(),
         }
     }
 }

@@ -19,6 +19,7 @@ pub struct KetQuaXemTruoc {
 }
 
 /// Xuất `nguon` (.docx/.doc) sang `dich` với FileFormat Word (16 = docx, 17 = PDF).
+/// Trả về ngay khi file đọc được; Word đóng tiếp ở luồng nền (xem [`cho_word_dong`]).
 pub fn xuat_word(nguon: &Path, dich: &Path, dinh_dang: i32) -> Result<(), LoiWord> {
     #[cfg(windows)]
     {
@@ -29,6 +30,12 @@ pub fn xuat_word(nguon: &Path, dich: &Path, dinh_dang: i32) -> Result<(), LoiWor
         let _ = (nguon, dich, dinh_dang);
         Err(LoiWord::ThongBao("Xem trước bằng MS Word chỉ hỗ trợ Windows".into()))
     }
+}
+
+/// Đợi bản Word chạy ngầm gần nhất đóng hẳn; gọi trước khi chương trình kết thúc.
+pub fn cho_word_dong() {
+    #[cfg(windows)]
+    windows_impl::cho_word_dong();
 }
 
 /// Chuyển .doc sang .docx cạnh file gốc (bỏ qua nếu .docx đã có).
